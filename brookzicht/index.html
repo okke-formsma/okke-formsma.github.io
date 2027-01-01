@@ -4157,7 +4157,7 @@ function createWalk(){
   const forward=Number(down('KeyW')||down('ArrowUp'))-Number(down('KeyS')||down('ArrowDown'))
   const right=Number(down('KeyD'))-Number(down('KeyA'))
   yaw+=(Number(down('ArrowRight'))-Number(down('ArrowLeft')))*dt*1.65
-  const step=dt*(down('ShiftLeft')||down('ShiftRight')?3.2:1.55)/Math.max(1,Math.hypot(forward,right))
+  const step=dt*(down('ShiftLeft')||down('ShiftRight')?7.2:3.4875)/Math.max(1,Math.hypot(forward,right))
   const dx=step*(forward*Math.sin(yaw)+right*Math.cos(yaw)),dz=step*(right*Math.sin(yaw)-forward*Math.cos(yaw))
   const p=camera.position
   function move(x,z){

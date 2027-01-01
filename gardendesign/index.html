@@ -42,7 +42,7 @@ body.walking aside,body.walking footer span,body.walking #walkTour,#walkPad[hidd
 @media(max-width:600px){#walkMode{left:8px;top:8px}#walkPad{bottom:8px;right:8px}}
 #weather{position:absolute;top:14px;right:16px;background:#fffef9f5;box-shadow:0 3px 16px #16332422;border-radius:20px;font:600 13px system-ui}
 #weather summary{list-style:none;display:flex;align-items:center;gap:9px;cursor:pointer;padding:12px 15px;font-variant-numeric:tabular-nums}
-#weather summary::-webkit-details-marker{display:none}
+#weather summary output{pointer-events:none}#weather summary::-webkit-details-marker{display:none}
 #weather summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 auto}
 #weather[open] summary::after{transform:rotate(225deg);margin-top:3px}
 #weather section{padding:9px 14px 12px;width:232px;display:grid;grid-template-columns:58px 1fr;align-items:center;gap:7px;border-top:1px solid #dfe5da;font-size:12px}
@@ -78,14 +78,41 @@ body.walking #options button{display:none}
 <select id="entry"><option value="">Standaard</option><option value="greenEntry">Groene ontvangst</option><option value="architecture">Hout en klinkers</option><option value="courtyard">Groen voorhof</option><option value="combined">Voorhof met hout</option></select>
 </section>
 </details>
+<style>
+#weather{max-height:calc(100% - 78px);overflow:auto}
+@media(max-width:700px){
+ body.walking #weather{top:102px;max-height:calc(100% - 110px)}
+ body.walking #options{top:56px;max-height:calc(100% - 64px)}
+ #weather[open]~#walkPad{z-index:0}
+}
+#weather #sunshine>summary{border-top:1px solid #dfe5da;font-size:12px;padding:10px 14px}
+#sunshine[open]>summary::after{transform:rotate(225deg);margin-top:3px}
+#sunshine:not([open])>summary::after{transform:rotate(45deg);margin-top:-3px}
+#sunRows,#sunshine p,.sunAxis{margin:0 14px 9px;width:204px;font-size:11px}
+#shadeToggle{margin:0 14px 8px;padding:7px 12px;font-size:12px;background:#e8ebe1}
+#shadeToggle:hover{background:#d6e0d1}
+#sunRows>div{display:grid;grid-template-columns:1fr auto;gap:3px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.sunStrip{grid-column:1/-1;display:flex;cursor:crosshair;height:13px;position:relative;border-radius:4px;overflow:hidden}
+.sunStrip i{flex:1}
+.sunStrip:after{content:'';position:absolute;pointer-events:none;left:var(--hour);height:100%;width:2px;background:#172e29;box-shadow:0 0 0 1px #fff}
+.sunAxis{display:flex;justify-content:space-between;font-size:10px;color:#51665a}
+#sunshine p{font-weight:400;line-height:1.45;margin-bottom:13px}
+</style>
 <details id="weather" open>
 <summary aria-label="Tuininstellingen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg><output for="month minutes"></output></summary>
 <section><label for="month" id="seasonName">Zomer</label><input id="month" aria-label="Seizoen" type="range" min="1" max="12" value="6">
 <label for="minutes">Tijd</label><input id="minutes" type="range" min="0" max="1425" step="15" value="900"></section>
 <label id="playChoice" hidden>Speeltoestel<select id="playLocation"><option value="terrace">Bij terras</option><option value="lawn">Bij trampoline</option></select></label>
+<details id="sunshine" hidden>
+<summary>Zonuren per plek</summary>
+<div class="sunAxis"><time>0</time><time>6</time><time>12</time><time>18</time><time>24</time></div>
+<div id="sunRows" aria-live="polite"></div>
+<button id="shadeToggle">Pergoladoek sluiten</button>
+<p>Geel is directe zon, grijs is schaduw. Tik op een balk om de tijd te kiezen. Schatting voor een heldere dag halverwege de maand, op drie punten per plek, zonder gewassen.</p>
+</details>
 </details>
 <div id="walkMode"><button aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="M5 12l2-4 5-1 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg><strong>Rondlopen</strong></button>
-<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><option>Oprit</option><option>Bistro</option><option>Vijverzicht</option><option>Achterterras</option><option>Gazon</option></select></div>
+<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><option>Oprit</option><option>Entree</option><option>Moestuin</option><option>Pergola</option><option>Bistro</option><option>Vijverzicht</option><option>Achterterras</option><option>Gazon</option></select></div>
 <div id="walkPad" hidden><button data-key="KeyW" aria-label="Vooruit">↑</button><button data-key="KeyA" aria-label="Stap links">←</button><button data-key="KeyS" aria-label="Achteruit">↓</button><button data-key="KeyD" aria-label="Stap rechts">→</button></div>
 <aside><button>Overview</button><button>Plan</button><button>Pergola</button><button>Bistro</button><button>Pond view</button><button>Entrance</button><button title="Pond map">Pond map</button><button hidden>Schommels</button></aside></main>
 <footer><b></b><div></div><span>Drag to orbit · Scroll to zoom<br>Right-drag to pan</span></footer>
@@ -2082,24 +2109,48 @@ for(let i=0;i<38;i++)puff(pick(green),-5.1+R()*1.27,.45+R()*.93,-9+R()*.65,.36,.
 poly('#7d935c',[[-16,-8.7],[3.4,-12],[7,-13.3],[34,-27.1],[33,-35],[5,-20],[-16,-16]],-1.05,.21)
 // Mature trees across the public footpath. The irregular spacing, heights
 // above the path and extent of ivy are visual estimates from the spring view.
+function rootFlare(x,y,z,r,bark){
+ // Taper into the soil with uneven buttresses, rather than a cylindrical plinth.
+ for(let i=0;i<7;i++){
+  const a=i*2.4+x,d=r*(1.46+.47*Math.sin(3*a)),h=r*(1.84+.54*Math.cos(a*4))
+  const dx=Math.cos(a),dz=Math.sin(a)
+  put(limb,i%3?bark:'#524a3c',x+dx*(.67*r+d/2),y+h/2-.08,z+dz*(.67*r+d/2),
+   r*.55,Math.hypot(d,h),r*.55,-a,0,Math.atan2(d,h))
+ }
+}
 function pathTree(x,z,h,spread,ivy=0){
  const ground=-.84,bark=pick(['#655948','#594f42','#6c6352'])
  const radius=.016*h,lean=R()*2*pi,offset=h*(R()*.044+.012)
+ rootFlare(x,ground,z,radius,bark)
  const trunkAt=f=>[x+Math.cos(lean)*offset*f,ground+h*f,z+Math.sin(lean)*offset*f]
  const angle=Math.atan2(offset,h),[cx,cy,cz]=trunkAt(.407)
  put(limb,bark,cx,cy,cz,radius,h*.814/Math.cos(angle),radius,-lean,0,-angle)
+ // Two secondary leaders start low in the trunk, each carrying several fans.
+ const leaders=[-1,1].map((side,i)=>{
+  const f=.24+.072*i+.035*Math.sin(x),a=lean+side*1.52
+  const base=trunkAt(f),tip=winterBranch(bark,...base,a,spread*(.43+.08*side),h*(.62-f),radius*.59,true)
+  return {a,tip}
+ })
  // Crown radius is independent of trunk height. Leave sky between the
  // lower forks, with shorter branches and finer foliage near the leader.
  for(let i=0;i<18;i++){
   const t=i/17,f=.215+.58*t+.025*R(),a=lean+i*2.4+.46*R()
   const reach=spread*(.55+.36*R())*(1-.82*t*t)
   const rise=h*Math.min(.16+.13*R(),.894-f)
-  const [u,v,w]=winterBranch(bark,...trunkAt(f),a,reach,rise,radius*(.49-.34*t),true)
+  const fork=leaders[i%2],fromFork=i>=8&&i<14
+  const [u,v,w]=fromFork
+   ?winterBranch(bark,...fork.tip,fork.a+(i%3-1)*1.31,reach*.68,Math.min(rise,.242*h),radius*.23,true)
+   :winterBranch(bark,...trunkAt(f),a,reach,rise,radius*(.49-.34*t),true)
   for(let j=0;j<5;j++){
    const dir=a+j*2.4,d=spread*.26*Math.sqrt(R()),size=spread*(.17+.145*R())
-   const height=size*1.26
-   puff(pick(green),u+d*Math.cos(dir),Math.min(ground+h-height,v+h*(R()-.37)*.105),
-    w+d*Math.sin(dir),size*1.08,height,size)
+   const height=size*(1.10+.26*Math.cos(dir+x)),tone=pick(green)
+   const X=u+d*Math.cos(dir),Y=Math.min(ground+h-height,v+h*(R()-.37)*.105),Z=w+d*Math.sin(dir)
+   puff(tone,X,Y,Z,size*1.08,height,size)
+   if(j%2===0){
+    const r=size*(.39+.10*Math.sin(dir))
+    put(ball,green[(i+j)%green.length],X+size*.87*Math.cos(dir),Y+height*.48*Math.sin(a+j),
+     Z+size*.87*Math.sin(dir),r,r*1.09,r,dir)
+   }
   }
  }
  const [tx,,tz]=trunkAt(.82)
@@ -3262,7 +3313,7 @@ function foldingShade(parent,edgeX,edgeZ){
     const z=start+(i+.5)*pitch+a*u,y=2.544-a*(Math.cosh(k)-Math.cosh(u))
     pos.setXYZ(2*j,-width/2,y,z);pos.setXYZ(2*j+1,width/2,y,z)
    }
-   pos.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
+   pos.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox()
   })
  }
 }
@@ -3711,21 +3762,38 @@ for(let z=-20;z<roadsideEnd;z+=3)for(let a of [5.6,9.7])roadStrip(a,.07,cream,z,
  const saved=seed,z=3.9,x=22.12+3.1-z*.397,bark='#534534'
  const leaves=['#405b34','#526c38','#59793d','#698741','#476338']
  seed=718
- disk(bark,x,z,.49,.62,-.82)
- disk(bark,x,z,.40,5.3,-.42)
- put(limb,bark,x,7.5,z,.29,5.6,.29)
+ rootFlare(x,-.82,z,.44,bark)
+ put(limb,bark,x,3.8,z,.45,9.3,.45)
+ // Thick, upward forks underpin the rounded outer canopy. Each carries
+ // four finer branch systems, still visible when the foliage drops.
+ const forks=Array.from({length:8},(_,i)=>{
+  const a=i*2.4,base=1.79+i*.43,run=1.14+.26*Math.cos(a)
+  return winterBranch(bark,x,base,z,a,run,2.14+.49*Math.sin(a),.204-i*.011,true)
+ })
  for(let i=0;i<32;i++){
-  const a=i*2.4,t=i/31,y=2.05+t*6.2,r=(3.25+R()*.85)*Math.sqrt(1-t*t),rise=2.8+t*1.1+R()*.42
-  const dx=r*Math.cos(a),dz=r*Math.sin(a),w=.17-.09*t
-  winterBranch(bark,x,y,z,a,r,rise,w*.82,true)
+  const k=i%8,t=i/31,a=k*2.4+(Math.floor(i/8)-1.5)*.51
+  const fork=forks[k],reach=3.63+.42*R()-2.94*t*t
+  const dx=x+reach*Math.cos(a)-fork[0],dz=z+reach*Math.sin(a)-fork[2]
+  const [u,v,w]=winterBranch(bark,...fork,Math.atan2(dz,dx),Math.hypot(dx,dz),
+   1.36+3.45*t+.41*R(),.092-.034*t,true)
   for(let j=0;j<9;j++){
-   const angle=R()*2*pi,d=R()*.96,size=.96+R()*.62
-   puff(pick(leaves),x+dx+d*Math.cos(angle),y+rise+R()*1.34-.72,z+dz+d*Math.sin(angle),size,size*1.12,size)
+   const angle=R()*2*pi,d=R()*1.19,size=.79+R()*.62
+   const X=u+d*Math.cos(angle),Y=v+R()*1.34-.72,Z=w+d*Math.sin(angle)
+   puff(pick(leaves),X,Y,Z,size,size*1.04,size)
+   // Smaller fans break up the silhouette. No extra random calls, to
+   // keep all the other crown positions stable as detail is adjusted.
+   const r=.34*size,S=X+size*.9*Math.cos(angle),W=Z+size*.9*Math.sin(angle),H=Y+.62*size*Math.sin(j+a)
+   put(ball,leaves[(i+j)%leaves.length],S,H,W,r*1.31,r,r,angle)
+   if(j%2===0){
+    put(ball,leaves[(i+j+2)%leaves.length],S+.51*r*Math.cos(a),H-r*.62,W+.51*r*Math.sin(a),r*.67,r*.76,r*.73,a)
+    put(ball,'#fff6d8',S,H+r+.044,W,.059,.172,.057,a)
+   }
   }
  }
  flush()
  group=context
- const base=-.82,scale=11/(new T.Box3().setFromObject(chestnut).max.y-base),width=.84*1.15
+ // Retain the former 10.86 × 11.21 m crown envelope including the outer fans.
+ const base=-.82,scale=11/(new T.Box3().setFromObject(chestnut).max.y-base),width=.934
  chestnut.scale.set(width,scale,width)
  chestnut.position.set(x*(1-width),base*(1-scale),z*(1-width))
  seed=saved
@@ -3898,7 +3966,7 @@ function buildEntrances(){
   disk('#544534',x,z,.32,.01,.58)
   flowers(x,z,.44,.34,.59)
  }
- function architectureDetails(){
+ function architectureDetails(enclosed){
   // Thread one course through the turn and terminate it in a brick threshold.
   const clay=['#8c4334','#ab553e','#ad674c','#964836']
   for(let i=0;i<36;i++)box(pick(clay),-7.2+i*.2,frontEdgeZ-.054,.194,.102,.008,.064)
@@ -3906,55 +3974,77 @@ function buildEntrances(){
   for(let i=0;i<7;i++)for(let j=0;j<6;j++)
    box(pick(clay),-1.10+i*.2,8.35+j*.102,.194,.097,.008,.064)
   // Open oak fins, with the letter slot facing the approach from the drive.
-  const x=-5.36,z=12.59
+  const x=enclosed?0:-5.36,z=enclosed?0:12.59,optionGroup=group
+  if(enclosed){
+   // The fins replace the first length of side hedge. Put the slot toward
+   // the parked cars and keep the tall end out of the approach to the door.
+   flush();group=new T.Group();optionGroup.add(group)
+   group.rotation.y=-pi/2
+   group.position.set(-4.19,frontGrade(12.92),12.92)
+  }
   for(const u of [x-.65,x+.65])box(iron,u,z,.08,.08,1.43,-.11)
   for(const y of [.23,1.22])box(iron,x,z,1.5,.06,.065,y)
   for(let i=-7;i<=7;i++)box(timber[(i+7)%3],x+i*.105,z+.065,.072,.089,1.38,.04)
   box(iron,x-.51,z+.145,.48,.30,.42,.76)
   box('#131818',x-.51,z+.303,.36,.022,.055,1.01)
   box('#b48b60',x-.51,z+.32,.38,.064,.021,1.065)
+  if(enclosed){
+   flush();group=optionGroup
+   return
+  }
   // Recess the seat within the depth of the former hedge.
   box('#9e9689',-3.98,10.14,2.04,1.07,.062)
-  for(const u of [-4.65,-3.31]){
-   for(const v of [9.97,10.37])box(iron,u,v,.06,.06,.39,.062)
-   box(iron,u,10.17,.064,.54,.055,.415)
-   box(iron,u,9.95,.052,.055,.42,.44)
-  }
-  for(let i=0;i<5;i++)box(timber[i%3],-3.98,9.96+.105*i,1.84,.093,.047,.47)
-  for(let i=0;i<3;i++)box(timber[i],-3.98,9.99,1.84,.047,.092,.592+i*.108)
+  seat(-3.98,10.17,1.84,0)
  }
- function court(){
+ function seat(x,z,width,angle){
+  const parent=group
+  flush();group=new T.Group();parent.add(group)
+  group.position.set(x,0,z);group.rotation.y=angle
+  for(const u of [.25-width/2,width/2-.25]){
+   for(const v of [-.20,.20])box(iron,u,v,.06,.06,.39,.062)
+   box(iron,u,0,.064,.54,.055,.415)
+   box(iron,u,-.22,.052,.055,.42,.44)
+  }
+  for(let i=0;i<5;i++)box(timber[i%3],0,-.21+.105*i,width,.093,.047,.47)
+  for(let i=0;i<3;i++)box(timber[i],0,-.18,width,.047,.092,.592+i*.108)
+  flush();group=parent
+ }
+ function court(screen){
   // A level three-by-four slab landing, with a low retaining rim to the lawn.
   const z=frontEdgeZ
   box('#847766',-1.14,z+.9,2.4,1.8,.22,-.18)
   for(let i=0;i<4;i++)for(let j=0;j<3;j++)
    box(pick(['#c6bdb0','#d3cabe','#cdc5b9']),-2.04+i*.6,z+.3+j*.6,.59,.59,.024,.04)
   pitchedPatch('#725e49',[[-4.34,z],[-2.34,z],[-2.34,z+1.8],[.16,z+1.8],[.16,15.15],[-4.34,15.15]],.004,.018)
-  for(const [a,b,c,d] of [[-4.19,12.27,-4.19,15.03],[-4.19,15.03,.38,15.03],[.38,15.03,.38,12.34]])
+  // Sit across the garden from the bowl, clear of the 1.20 m through path.
+  seat(-.31,z+.90,1.50,-pi/2)
+  for(const [a,b,c,d] of [[-4.19,screen?13.72:12.27,-4.19,15.03],[-4.19,15.03,.38,15.03],[.38,15.03,.38,12.34]])
    plantedHedge(a,b,c,d,.85,.46,privetLeaves,frontGrade)
-  smallTree(-3.23,13.58)
+  seed=8132
+  smallTree(-.51,14.32)
   terrain=true
-  for(let j=0;j<4;j++)flowers(-3.18,12.32+j*.61,1.29,.53,.025)
+  // Leave the central patch open for the basin and a low view across it.
+  for(const v of [12.32,13.95,14.49])flowers(-3.18,v,1.29,.53,.025)
   flowers(-1.06,14.31,2.29,.62,.025)
   terrain=false
-  const x=-1.12,v=14.08,y=frontGrade(v)
+  const x=-3.11,v=13.12,y=frontGrade(v)
   disk('#a6957f',x,v,.205,.09,y)
   disk('#827564',x,v,.09,.48,y+.08)
   put(new T.CylinderGeometry(.41,.14,.15,36),'#a6957f',x,y+.615,v,1,1,1)
   disk('#686558',x,v,.42,.046,y+.69)
   disk('#81a6ab',x,v,.39,.009,y+.733)
   lamp(-2.51,12.13,frontGrade(12.13))
-  lamp(.26,13.59,frontGrade(13.59))
+  lamp(-2.51,13.95,frontGrade(13.95))
  }
  function option(name,architectural,enclosed){
   group=new T.Group();group.name=name;group.visible=false;scene.add(group)
   seed=6935
-  for(const [x,w] of (architectural?[[-5.7,1.33],[-2.21,1.33]]:[[-4.22,4.24]])){
+  for(const [x,w] of (architectural&&!enclosed?[[-5.7,1.33],[-2.21,1.33]]:[[-4.22,4.24]])){
    box('#69543f',x,10.11,w,1.01,.025)
    flowers(x,10.11,w-.15,.86,.025)
   }
-  if(architectural)architectureDetails()
-  if(enclosed){seed=7195;court()}
+  if(architectural)architectureDetails(enclosed)
+  if(enclosed){seed=7195;court(architectural)}
   if(!architectural&&!enclosed)reception()
   flush()
   return group
@@ -4322,6 +4412,49 @@ function landscapeVerge(){
  seed=saved
 }
 
+// Approximate growth over a Dutch garden year. Flowers and fruit open and
+// disappear independently from the foliage they grow on.
+const cropYear={
+ lettuce:   [0,0,.14,.56,.9,1,1,1,.97,.68,.18,0],
+ chard:     [.24,.18,.22,.46,.78,1,1,1,1,.94,.71,.39],
+ chives:    [0,.08,.42,.81,.97,1,1,1,.84,.59,.22,0],
+ calendula: [0,0,0,.15,.65,1,1,1,1,.72,.08,0],
+ tomato:    [0,0,0,0,.31,.76,1,1,.95,.53,0,0],
+ strawberry:[.39,.38,.55,.81,.96,1,1,1,.94,.85,.67,.46],
+ thyme:     [.72,.71,.76,.83,.94,1,1,1,.99,.94,.88,.79]
+}
+const cropBloom={
+ chives:    [0,0,0,.09,.85,1,.33,.06,0,0,0,0],
+ calendula: [0,0,0,0,.32,1,1,1,1,.77,0,0],
+ tomato:    [0,0,0,0,0,.44,.92,1,1,.35,0,0],
+ strawberry:[0,0,0,.31,1,1,.26,.1,0,0,0,0],
+ thyme:     [0,0,0,0,.25,1,1,.34,0,0,0,0]
+}
+const strawberryFruit=[0,0,0,0,.33,1,1,.46,.08,0,0,0]
+const vegetableMeshes=[]
+function updateVegetableSeason(month){
+ const i=month-1,matrix=new T.Matrix4(),colour=new T.Color(),youngFruit=new T.Color('#a2b94c')
+ for(const batch of vegetableMeshes){
+  if(batch.month===month)continue
+  const {mesh,parts}=batch
+  for(let j=0;j<parts.length;j++){
+   const {base,tint,kind,x,y,z,bloom,fruit,stake}=parts[j]
+   const growth=cropYear[kind][i],size=stake?Number(growth>0):growth*(bloom?.[i]??1)
+   // Scale from the plant's root, then scale fruit in place on the stem.
+   matrix.copy(base)
+   const e=matrix.elements
+   for(let k=0;k<12;k++)e[k]*=Math.max(.0001,size)
+   if(!stake)matrix.setPosition(x+(e[12]-x)*growth,y+(e[13]-y)*growth,z+(e[14]-z)*growth)
+   mesh.setMatrixAt(j,matrix)
+   colour.copy(tint)
+   if(fruit&&month<=6)colour.lerp(youngFruit,kind==='tomato'?.96:month<6?.85:0)
+   mesh.setColorAt(j,colour)
+  }
+  mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
+  batch.month=month
+ }
+}
+
 // Both options use the same metre grid as the kitchen terrace. Keep them out
 // of the fixed scene layers so they can be shown independently.
 function buildVegetables(){
@@ -4334,6 +4467,33 @@ function buildVegetables(){
  terrain=false
  const lettuce=['#73982f','#9abd46','#c3d95a'],red=['#672d3a','#87384c','#ae5152']
  const chard=['#285537','#397046','#528342'],berry=['#437536','#66933e','#568530']
+ // Record the root of each plant while keeping one draw call per geometry.
+ // Use distinct foliage geometry so the generic flower calendar skips crops.
+ const foliage=ball.clone(),roots=new Map()
+ const petals=new Set([0xbc8bd1,0xf8a639,0xf9d376,0xa04b22,0xfffae8,0xc9a7d6])
+ const fruits=new Set([0xce3929,0xd84528,0xc53720,0xf6952b,0xa1b942])
+ function planted(kind,x,z,y){
+  for(const [geo,items] of batches){
+   if(!roots.has(geo))roots.set(geo,[])
+   const parts=roots.get(geo)
+   while(parts.length<items.length){
+    const [base,tint]=items[parts.length],hex=tint.getHex(),fruit=fruits.has(hex)
+    const bloom=hex===0xce3929?strawberryFruit:fruit||petals.has(hex)?cropBloom[kind]:null
+    parts.push({base,tint,kind,x,y,z,bloom,fruit,stake:hex===0xbd8d53})
+   }
+  }
+ }
+ function finishCrops(){
+  const first=group.children.length
+  flush()
+  for(const mesh of group.children.slice(first)){
+   const parts=roots.get(mesh.geometry)
+   if(mesh.geometry===ball)mesh.geometry=foliage
+   mesh.computeBoundingSphere?.()
+   vegetableMeshes.push({mesh,parts})
+  }
+  roots.clear()
+ }
  function rosette(x,z,y,r,colours,stalk){
   for(let i=0;i<13;i++){
    const a=2.4*i,f=i/13,c=Math.cos(a),s=Math.sin(a)
@@ -4343,6 +4503,7 @@ function buildVegetables(){
    const d=stalk?.77:.51
    put(ball,pick(colours),x+run*c*d,y+rise*d,z+run*s*d,length*(stalk?.34:.60),r*.16,r*.35,-a,0,pitch)
   }
+  if(colours!==berry)planted(stalk?'chard':'lettuce',x,z,y)
  }
  function chives(x,z,y){
   for(let i=0;i<22;i++){
@@ -4350,6 +4511,7 @@ function buildVegetables(){
    put(cube,pick(['#407145','#518252','#6d9049']),x+dx*.7,y+h/2,z+dz*.7,.011,h+.01,.011,-a,0,-Math.atan(.6*r/h))
    if(i%4===0)puff('#bc8bd1',x+dx,y+h,z+dz,.032,.037,.032)
   }
+  planted('chives',x,z,y)
  }
  function calendula(x,z,y){
   rosette(x,z,y,.13,berry)
@@ -4359,6 +4521,7 @@ function buildVegetables(){
    puff(i%2?'#f8a639':'#f9d376',u,y+h,v,.049,.023,.049)
    puff('#a04b22',u,y+h+.021,v,.022,.01,.022)
   }
+  planted('calendula',x,z,y)
  }
  function tomato(x,z,y){
   disk('#bd8d53',x,z,.014,1.10,y)
@@ -4369,6 +4532,7 @@ function buildVegetables(){
    if(i%3===0)for(let k=0;k<4;k++)
     puff(pick(['#d84528','#c53720','#f6952b','#a1b942']),u+.039*Math.cos(k*2),y+h-.045-k*.023,v+.039*Math.sin(k*2),.034)
   }
+  planted('tomato',x,z,y)
  }
  seed=9416
  group=beds
@@ -4388,6 +4552,7 @@ function buildVegetables(){
   }
   for(let i=0;i<80;i++)puff(pick(['#6e5038','#432f22']),x+.80*(2*R()-1),soil,centre+.35*(2*R()-1),.027,.007,.018)
  }
+ flush()
  for(let i=0;i<5;i++){
   const x=.25+i*.325
   rosette(x,centre+.186,soil,.154,i%2?red:lettuce)
@@ -4396,13 +4561,14 @@ function buildVegetables(){
   else chives(x+2.55,centre+.17,soil)
  }
  for(let i=0;i<3;i++)tomato(2.94+.51*i,centre-.137,soil)
- flush()
+ finishCrops()
  group=potager
  seed=3517
  // Low edible drifts follow the brick paving. The two inset stones serve
  // the broad centre of the bed from the path.
  for(const [x,z] of [[6.37,-6.46],[6.88,-6.34]])
   put(round,'#b49d80',x,.031,z,.215,.039,.159,-.24)
+ flush()
  const y=.019
  for(let j=0;j<7;j++){
   const p=polar(radius+.25,.553+.067*j)
@@ -4428,6 +4594,7 @@ function buildVegetables(){
    if(k%2)puff('#ce3929',u,.104,v,.028,.04,.028)
    else puff('#fffae8',u,.154,v,.03,.015,.03)
   }
+  planted('strawberry',x,z,y)
  }
  for(const [x,z] of [[6.56,-6.86],[7.17,-6.73],[7.73,-6.46],[8.97,-6.81],[9.35,-6.87],[9.97,-6.62]]){
   for(let j=0;j<18;j++){
@@ -4435,8 +4602,9 @@ function buildVegetables(){
    puff(pick(['#698451','#7a9459','#65805a']),u,.086,v,.079,.081,.071)
    if(j%3===0)puff('#c9a7d6',u,.162,v,.03,.024,.03)
   }
+  planted('thyme',x,z,y)
  }
- flush()
+ finishCrops()
  ;[group,seed,terrain]=state
  return {beds,potager}
 }
@@ -4480,6 +4648,7 @@ const beechPalette=new Set(beechLeaves.map(s=>new T.Color(s).getHex()))
 const crocusSeason=[0,.44,1,.28,0,0,0,0,0,0,0,0]
 const geraniumSeason=[0,0,0,.2,.91,1,.75,.39,.17,0,0,0]
 const flowerSeasons=new Map([
+ [0xfff6d8,[0,0,0,.24,1,.28,0,0,0,0,0,0]], // Kastanje
  [0xae85d7,crocusSeason],[0xfffbe6,crocusSeason],
  [0xfff0f2,geraniumSeason],[0xd28198,geraniumSeason],
  [0x7443a6,[0,0,0,0,.52,1,1,.74,.57,.13,0,0]], // Salvia
@@ -4491,6 +4660,7 @@ const flowerSeasons=new Map([
 const leafPalette=new Set([...green,...beechLeaves,'#405b34','#526c38','#59793d','#698741','#476338'].map(s=>new T.Color(s).getHex()))
 const petalPalette=new Set(('eee4cd b187cc edabb9 f9d376 935397 eab3bf c181a3 ebe1cb 9871b2 eb9d9e fff1d2 bc8bd1 e98791 fff3e1 dc9633 f3d9d4 fff0d4 c9a7d6 f1c0c6 b490c5 f8ebd0 bc92cc edacbb fffae8 fffbe8 c0a3d8 a589be f5eede f7f3dc fffce7 bccf73 ffe28a fff2cc f28369 a099dc f9b9ba faf0cd f5eac8 b7c772 aabf65 f8ead2 c998a8 ac87af f8eaca efc5b5 dae3b4 cc8131 fff9e4 fffbed aa93c5 fffbe8 f3edc6 ffd450').split(' ').map(s=>parseInt(s,16)))
 function seasonPlants(){
+ updateVegetableSeason(month)
  const i=month-1
  const leaf=[0,0,.15,.68,.94,1,1,1,1,.92,.44,.03][i]
  const blossom=[0,0,.42,.86,1,1,1,.95,.79,.43,.09,0][i]
@@ -4571,6 +4741,109 @@ const indoorSpill=[
  scene.add(light)
  return {light,power}
 })
+// Use the same mid-month sun vector for the rendered shadows and the daily study.
+function solarDirection(m,time){
+ const lat=52.3*pi/180,dec=.409*Math.cos((m-6.7)*pi/6)
+ const hour=(time/60-(m>=4&&m<=10?13.6:12.6))*pi/12
+ const east=-Math.cos(dec)*Math.sin(hour),north=Math.cos(lat)*Math.sin(dec)-Math.sin(lat)*Math.cos(dec)*Math.cos(hour)
+ const up=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(hour)
+ return V(-.75*east-.66144*north,up,-.66144*east+.75*north).normalize()
+}
+// Index individual instances once per study. Testing the whole lawn or every
+// instanced leaf for every sample is too costly when orbiting on a phone.
+function shadeTest(){
+ const obstacles=[],local=new T.Matrix4(),world=new T.Matrix4(),bounds=new T.Box3()
+ scene.updateMatrixWorld(true)
+ function collect(o){
+  if(!o.visible||o===vegetables.beds||o===vegetables.potager||o===potagerFlowers)return
+  if(o.isMesh&&o.castShadow){
+   const geo=o.geometry
+   if(!geo.boundingBox)geo.computeBoundingBox()
+   for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
+    if(o.isInstancedMesh){
+     o.getMatrixAt(i,local)
+     world.multiplyMatrices(o.matrixWorld,local)
+    }else world.copy(o.matrixWorld)
+    bounds.copy(geo.boundingBox).applyMatrix4(world)
+    if(bounds.max.y<.3||bounds.min.y>30||bounds.max.y-bounds.min.y<.0005)continue
+    obstacles.push({geo,material:o.material,world:world.clone(),bounds:bounds.clone()})
+   }
+  }
+  o.children.forEach(collect)
+ }
+ collect(scene)
+ const ray=new T.Raycaster(),hits=[],probe=new T.Mesh(cube,mat)
+ ray.near=.005
+ return (origin,dir)=>{
+  ray.set(origin,dir)
+  for(const item of obstacles){
+   if(item.bounds.max.y<origin.y||!ray.ray.intersectsBox(item.bounds))continue
+   probe.material=item.material
+   probe.geometry=item.geo
+   probe.matrixWorld.copy(item.world)
+   probe.raycast(ray,hits)
+   if(hits.length){hits.length=0;return true}
+  }
+  return false
+ }
+}
+const sunshine=document.querySelector('#sunshine'),sunRows=document.querySelector('#sunRows')
+const shadeButton=document.querySelector('#shadeToggle')
+shadeButton.onclick=()=>{toggleCanopy();saveView()}
+sunRows.onclick=e=>{
+ const strip=e.target.closest('.sunStrip')
+ if(!strip)return
+ const bounds=strip.getBoundingClientRect()
+ timeControl.value=Math.round((e.clientX-bounds.left)/bounds.width*96)*15
+ timeControl.oninput()
+ saveView()
+}
+let sunKey='',sunTimer
+function updateSunHours(){
+ clearTimeout(sunTimer)
+ shadeButton.textContent=canopyClosed?'Pergoladoek openen':'Pergoladoek sluiten'
+ sunshine.hidden=study < -1||study > 1
+ sunshine.style.setProperty('--hour',minutes/14.4+'%')
+ if(sunshine.hidden||!weatherPanel.open||!sunshine.open)return
+ const key=[month,study,canopyFraction,playLocation.value,entryChoice.value].join('/')
+ if(key===sunKey)return
+ sunKey=''
+ sunRows.textContent='Zonuren berekenen…'
+ sunTimer=setTimeout(()=>{
+  const shade=shadeTest()
+  const spots=[
+   ['Keukenbak 1',[.32,.9,1.48].map(x=>V(x,.65,-5.77))],
+   ['Keukenbak 2',[2.87,3.45,4.03].map(x=>V(x,.65,-5.77))],
+   ['Eetbare border',[V(6.7,.3,-6.3),V(7.7,.3,-7),V(9,.3,-6.6)]],
+   ['Pergola',[1.7,2.5,3.3].map(z=>localPoint(2,z).setY(1.12))],
+   ['Bistro',[-.5,0,.5].map(z=>V(cafeX,1.12,cafeZ+z))]
+  ]
+  const rays=Array.from({length:48},(_,i)=>solarDirection(month,i*30+15))
+  sunRows.replaceChildren()
+  for(const [name,points] of spots){
+   const row=document.createElement('div'),strip=document.createElement('div')
+   const label=document.createElement('strong'),total=document.createElement('strong')
+   label.textContent=name
+   strip.className='sunStrip'
+   let sum=0
+   for(const dir of rays){
+    const lit=dir.y<=0?0:points.filter(p=>!shade(p,dir)).length
+    sum+=lit
+    const cell=document.createElement('i')
+    const n=strip.childElementCount
+    cell.title=Math.floor(n/2)+(n%2?':30':':00')+' · '+(dir.y<=0?'nacht':lit+' van 3 punten in de zon')
+    cell.style.background=dir.y<=0?'#344d50':['#a2b3b0','#d3c795','#ecc15d','#eba625'][lit]
+    strip.append(cell)
+   }
+   total.textContent=(Math.round(sum/points.length)/2).toLocaleString('nl-NL')+' u'
+   row.append(label,total,strip)
+   sunRows.append(row)
+  }
+  sunKey=key
+ },120)
+}
+for(const panel of [weatherPanel,sunshine])panel.addEventListener('toggle',updateSunHours)
+window.addEventListener('garden-light',updateSunHours)
 function updateLighting(){
  const idx=month-1,name=monthNames[idx],season=['Winter','Lente','Zomer','Herfst'][Math.floor(month%12/3)]
  const clock=[Math.floor(minutes/60),minutes%60].map(v=>String(v).padStart(2,'0')).join(':')
@@ -4579,11 +4852,7 @@ function updateLighting(){
  timeControl.setAttribute('aria-valuetext',clock)
  document.querySelector('#weather output').textContent=name+' · '+clock
  document.querySelector('#seasonName').textContent=season
- // Approximate solar position at mid-month, Dutch civil time.
- const lat=52.3*pi/180,dec=.409*Math.cos((month-6.7)*pi/6)
- const hour=(minutes/60-(month>=4&&month<=10?13.6:12.6))*pi/12
- const east=-Math.cos(dec)*Math.sin(hour),north=Math.cos(lat)*Math.sin(dec)-Math.sin(lat)*Math.cos(dec)*Math.cos(hour)
- const up=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(hour)
+ const dir=skyUniforms.direction.value.copy(solarDirection(month,minutes)),up=dir.y
  const smooth=(a,b)=>T.MathUtils.smoothstep(up,a,b)
  const day=smooth(-.15,.22),gold=smooth(-.14,.02)*(1-smooth(.02,.48))
  const glow=1-smooth(-.065,.13)
@@ -4592,7 +4861,6 @@ function updateLighting(){
   light.intensity=power*glow
   light.visible=glow>0
  }
- const dir=skyUniforms.direction.value.set(-.75*east-.66144*north,up,-.66144*east+.75*north).normalize()
  skyUniforms.glow.value=smooth(-.04,.05)
  sun.position.copy(dir).multiplyScalar(44)
  sun.intensity=2.18*smooth(-.01,.26)
@@ -4623,6 +4891,9 @@ const compactOptions=matchMedia('(max-width: 700px), (max-height: 570px)')
 for(const [panel,other] of [[optionsPanel,weatherPanel],[weatherPanel,optionsPanel]]){
  panel.addEventListener('toggle',()=>{if(panel.open&&compactOptions.matches)other.open=false})
 }
+compactOptions.addEventListener('change',()=>{
+ if(compactOptions.matches)weatherPanel.open=false
+})
 function showOptions(){
  optionsPanel.hidden=study < -1 || study > 1
  for(const [key,g] of Object.entries(vegetables))
@@ -4635,7 +4906,7 @@ function showOptions(){
  renderer.shadowMap.needsUpdate=true
 }
 let optionFocus=''
-optionsPanel.onchange=()=>{showOptions();caption();draw();saveView()}
+optionsPanel.onchange=()=>{showOptions();caption();draw();saveView();updateSunHours();queueReflections()}
 for(const button of optionsPanel.querySelectorAll('button'))button.onclick=()=>{
  stopTour()
  optionFocus=button.dataset.focus
@@ -4670,6 +4941,7 @@ function placePlayset(){
 playLocation.onchange=()=>{
  placePlayset()
  playLocation.blur()
+ updateSunHours();queueReflections()
  caption();draw();saveView()
 }
 function caption(){
@@ -4753,6 +5025,7 @@ function createWalk(){
  const toggle=document.querySelector('#walkMode button'),jump=document.querySelector('#walkMode select')
  const pad=document.querySelector('#walkPad'),keys=new Set(),touches=new Map()
  const starts={
+  Entree:[-7.15,11.38,-1.3,11.5,-.16], Moestuin:[4.95,-7.95,2.4,-5.7,-.34], Pergola:[5.15,-5.09,arbor.position.x,arbor.position.z,-.12],
   Oprit:[-17.15,16.75,-9,6.2], Bistro:[13.25,3.55,9,1.65],
   Vijverzicht:[9.44,2.1,22,1], Achterterras:[5.15,-4.92,9.25,-10.4], Gazon:[12.65,10,9,1]
  }
@@ -4788,9 +5061,9 @@ function createWalk(){
   draw()
  }
  function place(name){
-  const [x,z,X,Z]=starts[name]
+  const [x,z,X,Z,tilt=-.13]=starts[name]
   camera.position.set(x,0,z)
-  yaw=Math.atan2(X-x,z-Z);pitch=-.13
+  yaw=Math.atan2(X-x,z-Z);pitch=tilt
   paint()
  }
  function clear(){
@@ -4819,6 +5092,7 @@ function createWalk(){
   clear()
   document.body.classList.toggle('walking',on)
   controls.enabled=!on
+  if(on){optionsPanel.open=false;if(compactOptions.matches)weatherPanel.open=false}
   toggle.setAttribute('aria-pressed',String(on))
   toggle.querySelector('strong').textContent=on?'Stop lopen':'Rondlopen'
   jump.hidden=pad.hidden=!on
@@ -4833,7 +5107,7 @@ function createWalk(){
    camera.position.set(saved[0],0,saved[1]);yaw=saved[2];pitch=saved[3];paint()
   }else{
    const active=document.querySelector('aside .on')?.textContent
-   place(({Entrance:'Oprit','Pond view':'Vijverzicht',Pergola:'Achterterras'})[active]||'Bistro')
+   place(({entry:'Entree',veg:'Moestuin'})[optionFocus]||({Entrance:'Oprit','Pond view':'Vijverzicht',Pergola:'Achterterras'})[active]||'Bistro')
   }
   caption()
  }

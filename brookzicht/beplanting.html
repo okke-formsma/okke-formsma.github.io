@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Beplanting · Brookzicht</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f3;color:#233c34;font:16px/1.53 system-ui,sans-serif}
+main,header,footer{width:min(92%,1220px);margin:auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #cbd4c8}
+header strong{font:29px Georgia}
+a{color:#235841;text-underline-offset:4px}
+header a{font-size:14px;font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+section{display:grid;grid-template-columns: minmax(0,4fr) minmax(0,6fr);gap:4%;align-items:center;padding:36px 0}
+h1,h2,h3{font:normal clamp(48px,6.1vw,86px)/1.07 Georgia;letter-spacing:-.04em;margin:0}
+section p{font-size:clamp(16px,1.4vw,20px);max-width:38ch;margin-bottom:0}
+figure{margin:0}svg{display:block;width:100%}figcaption{text-align:center;font-size:13px;color:#53665b;margin-top:8px}
+nav{justify-content:flex-start;gap:6px}
+button{color:inherit;border:0;background:#e6ecdf;border-radius:25px;padding:10px 17px;font:600 14px system-ui;cursor:pointer}
+button:hover{background:#d6e0d1}button[aria-pressed=true]{background:#254e40;color:white}
+#note{margin:20px 0 30px;max-width:78ch}
+h2{font-size:32px;margin:32px 0 10px}
+article{display:grid;grid-template-columns:1fr 1.65fr 125px;gap:4%;align-items:start;border-top:1px solid #cbd4c8;padding:22px 0}
+article p{margin:0;max-width:60ch}
+article a{font-size:13px}
+h3{font-size:24px;letter-spacing:-.015em}
+i{display:block;margin:6px 0;color:#526c60;font:italic 16px Georgia}
+small{font-size:13px;color:#59665f}
+footer{padding:26px 0 42px;border-top:1px solid #cbd4c8;font-size:14px}
+@media(max-width:750px){section,article{display:block}section{padding:24px 0}figure{margin-top:22px}button{padding:9px 13px;font-size:13px}article p{margin:10px 0}h2{font-size:28px}body{font-size:15px}header strong{font-size:24px}}
+@media print{nav,header a,footer{display:none}article{break-inside:avoid}h2{break-after:avoid}}
+</style>
+<header><strong>Brookzicht</strong><a href="./">← Terug naar de tuin</a></header>
+<main>
+<section>
+<div><h1>Beplanting</h1>
+<p>De lange haag bij de bistro krijgt twee verschillende randen. Zachtroze bloemen vlak bij de stoelen, paarse aren en groepjes vetkruid aan de gazonkant. Zo blijft de vijver in beeld.</p></div>
+<figure>
+<svg viewBox="0 0 660 296" role="img" aria-label="Doorsnede van het voorstel bij de bistro met ooievaarsbek, een 75 cm hoge haag en salvia aan het gazon">
+<defs>
+<path id="leaf" d="M0 0Q-12 -13 0 -28Q11 -15 0 0"/>
+<g id="flower" fill="#ffefef" stroke="#cf8897" stroke-width=".6"><ellipse rx="4" ry="9"/><ellipse rx="4" ry="9" transform="rotate(60)"/><ellipse rx="4" ry="9" transform="rotate(-60)"/><circle r="2" fill="#ba476c"/></g>
+</defs>
+<path fill="#e7eddf" d="M1 222V113Q130 -4 362 17T659 140V222Z"/>
+<path fill="#a5b86b" d="M465 217H659V232H465Z"/>
+<path fill="#d7ccbc" d="M1 217H139V232H1Z"/><path fill="#8d6948" d="M139 216H506V232H139Z"/>
+<g stroke="#283d30" stroke-width="5" fill="none"><path d="M36 217L45 143H105L112 217M46 147L31 60"/></g>
+<path d="M26 61L34 99M40 143H109" stroke="#b87748" stroke-width="12"/>
+<path fill="#335b40" d="M266 219V39H374V219Z"/>
+<g id="border"></g>
+<g fill="none" stroke="#486455"><path d="M390 39h12m-6 0v176m-6 0h12M139 244v10m0-5h127m0-5v10M374 244v10m0-5h132m0-5v10"/></g>
+<g fill="#233c34" font-family="Georgia" text-anchor="middle" font-size="19">
+<text x="68" y="278">Bistro</text><text x="202" y="278">50 cm</text><text x="320" y="278">Haag</text><text x="440" y="278">50 cm</text><text x="575" y="278">Gazon</text><text x="435" y="76">75 cm</text></g>
+</svg>
+<figcaption>Doorsnede bij de bistro · schets van de zomerborder</figcaption></figure>
+</section>
+<nav aria-label="Kies een plek"></nav>
+<div id="results" aria-live="polite"></div>
+</main>
+<footer><span>De soortlinks openen de plantengids van de Royal Horticultural Society.</span><a href="./">Terug naar de tuin</a></footer>
+<script>
+let seed=79
+const rand=()=> (seed=seed*16807%2147483647)/2147483647
+let art=''
+function leaf(x,y,angle,size,color){
+ art+='<use href="#leaf" transform="translate('+x+' '+y+') rotate('+angle+') scale('+size+')" fill="'+color+'"/>'
+}
+for(let y=55;y<226;y+=8)for(let x=271;x<375;x+=8)
+ leaf(x,y,rand()*98-49,.4+rand()*.36,['#476c46','#365f43','#5c804e','#719456'][Math.floor(rand()*4)])
+for(let i=0;i<100;i++){
+ const x=151+rand()*105
+ leaf(x,218-rand()*23,rand()*135-67,.63+rand()*.47,i%3?'#718e47':'#55753e')
+}
+for(let i=0;i<19;i++)art+='<use href="#flower" x="'+(157+rand()*95)+'" y="'+(165+rand()*33)+'"/>'
+for(let x=396;x<500;x+=10){
+ const h=140+rand()*39,a=rand()*24-12
+ art+='<path stroke="#527441" stroke-width="2" d="M'+x+' 220l'+a+' '+(h-220)+'"/>'
+ for(let i=0;i<12;i++)art+='<ellipse cx="'+(x+a*(1-i*2.7/(220-h))+Math.sin(i*3)*3)+'" cy="'+(h+i*2.7)+'" rx="'+(2+i*.18)+'" ry="3" fill="'+(i%2?'#734792':'#a580b6')+'"/>'
+ for(let i=0;i<5;i++)leaf(x,219-i*5,(-1)**i*(30+rand()*40),.7+rand()*.4,i%2?'#637f47':'#43633d')
+}
+document.querySelector('#border').innerHTML=art
+const refs=["https://www.rhs.org.uk/plants/92274/geranium-%C3%97-cantabrigiense-biokovo/details","https://www.rhs.org.uk/plants/77617/epimedium-%C3%97-perralchicum-fr%C3%B6hnleiten/details","https://www.rhs.org.uk/plants/71003/sesleria-autumnalis/details","https://www.rhs.org.uk/plants/25699/crocus-tommasinianus/details","https://www.rhs.org.uk/plants/178569/salvia-nemorosa-marcus-haeumanarc/details","https://www.rhs.org.uk/plants/hemerocallis/growing-guide","https://www.rhs.org.uk/plants/40792/hydrangea-macrophylla-h/details","https://www.rhs.org.uk/plants/hosta","https://www.rhs.org.uk/plants/hylotelephium","https://www.rhs.org.uk/plants/9256/iris-germanica/details","https://www.rhs.org.uk/plants/hibiscus/hardy","https://www.rhs.org.uk/plants/13977/prunus-laurocerasus/details","https://www.rhs.org.uk/plants/14003/prunus-lusitanica/details","https://www.rhs.org.uk/plants/91966/ligustrum-ovalifolium/details","https://www.rhs.org.uk/plants/7127/fagus-sylvatica/details","https://www.rhs.org.uk/plants/11247/muscari-armeniacum/details","https://www.rhs.org.uk/plants/rhododendron/growing-guide","https://www.rhs.org.uk/plants/iris","https://www.rhs.org.uk/plants/hydrangea/shrubby","https://www.rhs.org.uk/plants/daffodils?type=0","https://www.rhs.org.uk/plants/99011/syringa-vulgaris/details","https://www.rhs.org.uk/plants/585/aesculus-hippocastanum/details"]
+const places=[
+ ['Hele tuin','De bestaande planten vormen de basis. Kies een plek om te zien wat daar past. Bij de fotovondsten blijft de naam voorlopig tot de plant opnieuw bloeit.'],
+ ['Bistro','Houd het midden laag bij de zonnewijzer. Plant één rij per strook, in groepen die elkaar afwisselen. Houd bij het knippen van de haag ruimte voor je voeten.'],
+ ['Onder de beuk','Kijk waar de grond in juli vochtig blijft. Laat de wortels met rust en probeer eerst een paar kleine planten in de open plekken.'],
+ ['Pergola','Herhaal de kleuren van de bistro langs de bocht van het klinkerpad. Houd de laatste 60 cm naar het gras ook bij volwassen planten vrij.'],
+ ['Voetpad en vijver','De liguster volgt het voetpad. Laat de hogere struiken achter de trampoline aansluiten op de haag en houd de doorkijk naar het water links van de kastanje open.'],
+ ['Entree','De hoge beukenhaag geeft de oprit een groene wand. Herhaal aan de tuinzijde de bolletjes en het gras uit de overige borders.']
+]
+const groups=['Vijf aanvullingen','Al in de tuin','Waarschijnlijk op de foto’s']
+const plants=[
+ [0,'13','Ooievaarsbek','Geranium × cantabrigiense ‘Biokovo’','Vroege zomer · ca. 20 cm','De bijna witte bloemen hebben roze meeldraden. Laat de lage pollen aan de stoelenkant terugkomen langs het begin van het klinkerpad.',0],
+ [0,'13','Bossalie','Salvia nemorosa ‘Marcus’','Zomer · ca. 30 cm','Zet de korte, violette aren op de zonnigste stukken aan de gazonkant. Wissel ze af met de platte bloemschermen van het vetkruid.',4],
+ [0,'25','Elfenbloem','Epimedium × perralchicum ‘Fröhnleiten’','Voorjaar · geel','Probeer deze wintergroene bodembedekker eerst aan de rand van de beukenkroon. De kleine gele bloemen steken boven het blad uit. Herhaal bij de entree als de proef aanslaat.',1],
+ [0,'345','Herfstblauwgras','Sesleria autumnalis','Zomer en nazomer · tot 60 cm','Zet losse groepjes met lichtgroen blad en roomwitte pluimen in de brede bocht bij de pergola. Herhaal bij de oprit en langs de lage delen van de vijverrand.',2],
+ [0,'125','Boerenkrokus','Crocus tommasinianus','Februari en maart','Plant lila groepjes tussen de vaste planten en langs de buitenrand van de beuk. Laat het loof afsterven in de border, buiten het maaiveld van de robot.',3],
+ [1,'13','Daglelie','Hemerocallis','Zomer','De bogen van smal blad bij de gevel passen bij daglelies. Behoud flinke pollen op de brede uiteinden van de border. Een open bloem helpt om de kleur te herkennen.',5],
+ [1,'23','Boerenhortensia','Hydrangea macrophylla','Zomer','Reserveer de ruimere, beschutte stukken voor de bolle bloemschermen. Kies plekken die in de zomer vochtig blijven, buiten de droogste zone rond de beukenstam.',6],
+ [1,'34','Overige hortensia’s','Hydrangea','Zomer en herfst','Houd de grotere struiken in de brede zijvakken. Vergelijk bij de bloei de vorm van de schermen en het blad voordat je per soort snoeit.',18],
+ [1,'23','Hartlelie','Hosta','Voorjaar tot herfst','Grote, geribde bladeren geven rust tussen de fijnere grassen. Gebruik bestaande pollen aan de koelere rand van de beuk of bij de pergola waar voldoende vocht is.',7],
+ [1,'135','Vetkruid','Sedum of Hylotelephium','Nazomer bij de hoge vormen','De roze bloemschermen op de gevel­foto lijken op hoog vetkruid. Zet de lage vormen vooraan. Laat de hogere stengels op zonnige uiteinden staan voor hun wintersilhouet.',8],
+ [1,'13','Iris','Iris','Bloeitijd per soort','Herhaal de waaiers van zwaardvormig blad bij de bocht. Controleer eerst bloem en wortelstok. De voorkeur voor vocht verschilt sterk per iris.',17],
+ [1,'4','Hibiscus','Hibiscus, mogelijk H. syriacus','Zomer','Geef de struik een eigen plek aan een zonnige flank van het gazon. Laat de kroon boven de lagere beplanting uitkomen, naast de zichtlijn.',10],
+ [1,'45','Laurierkers','Prunus laurocerasus','Wintergroen','De glanzende, brede bladeren en witte bloemtrossen langs het hek passen bij laurierkers. Behoud de grote struiken als achtergrond achter de trampoline en bij de inrit.',11],
+ [1,'3','Portugese laurier','Prunus lusitanica','Wintergroen','De haag op het hoge deel vormt de achterwand van de pergola. Houd de vorm strak zodat de luchtige grassen ervoor goed afsteken.',12],
+ [1,'4','Liguster','Ligustrum','Doelhoogte 1,60 tot 2 m','De jonge haag langs het voetpad mag dichtgroeien. Begin bij 1,60 m en beoordeel het zicht vanaf de eettafel voordat je delen hoger laat worden.',13],
+ [1,'25','Beuk en beukenhaag','Fagus sylvatica','Boom en geschoren haag','De beuk bij de hoek van het huis geeft schaduw. De beukenhaag van de buren loopt vanaf de entree achter de garage door tot het pad en is ongeveer 2,50 m hoog.',14],
+ [1,'4','Kastanje','Kastanje, soort nog te bepalen','Bestaande hoogte tot ca. 10 m','De kastanje staat ter hoogte van het midden van het huis. Controleer aan de hand van blad en vrucht of het een paardenkastanje of tamme kastanje is. Houd de doorkijk ernaast laag.',null],
+ [2,'15','Blauwe druifjes','Muscari','Voorjaar','Kleine blauwe trosjes langs de rand bij de hoge, smalle conifeer. Controleer de afzonderlijke klokjes en herhaal de bestaande groepjes bij de bistro.',15],
+ [2,'5','Narcis','Narcissus','Voorjaar','Aan de kant van de oprit zijn gele bloemen tussen smalle bladeren te zien. Kijk in het voorjaar of je de kenmerkende trompet herkent.',19],
+ [2,'4','Rododendron','Rhododendron','Voorjaar','Witte bloemen in trossen en langwerpig blad in de punt tussen de paden. Bekijk de bloem van dichtbij voordat je een ras kiest.',16],
+ [2,'4','Sering','Syringa','Voorjaar','De lila pluimen hoger in hetzelfde perk lijken op sering. Controleer in bloei het blad, de geur en de vorm van de kleine bloemen.',20]
+]
+const nav=document.querySelector('nav')
+function show(index){
+ const rows=plants.filter(row=>!index||row[1].includes(String(index)))
+ document.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+ document.querySelector('#results').innerHTML='<p id="note">'+places[index][1]+'</p>'+groups.map((group,i)=>{
+ const selection=rows.filter(row=>row[0]===i)
+ return selection.length?'<h2>'+(i===0&&index?'Aanvullingen':group)+'</h2>'+selection.map(([,,name,latin,when,copy,id])=>
+ '<article><div><h3>'+name+'</h3><i>'+latin+'</i><small>'+when+'</small></div><p>'+copy+'</p>'+(id===null?'':'<a aria-label="RHS over '+name+'" href="'+refs[id]+'" target="_blank" rel="noopener noreferrer">Plantengids ↗</a>')+'</article>').join(''):''
+ }).join('')
+}
+places.forEach(([place],index)=>{
+ const button=document.createElement('button')
+ button.textContent=place
+ button.onclick=()=>show(index)
+ nav.append(button)
+})
+show(0)
+</script></html>

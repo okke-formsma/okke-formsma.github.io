@@ -1744,6 +1744,7 @@ function winterBranch(bark,x,y,z,a,r,rise,w,detail=false){
   branch(tip,a+.58,r*.17,rise*(.14+.09*tilt),w*.19)
   branch(tip,a-.55,r*.12,rise*(.17+.12*twist),w*.17)
  }
+ return tip
 }
 function tree(x,z,h){
  put(limb,'#644c39',x,(h*.71-.84)/2,z,h*.026,h*.71+.84,h*.026)
@@ -2048,12 +2049,66 @@ disk('#c5b88e',-5.67,-9.72,.22,.11,2.23)
 disk('#6b6c60',-5.67,-9.72,.24,.051,2.34)
 for(let i=0;i<38;i++)puff(pick(green),-5.1+R()*1.27,.45+R()*.93,-9+R()*.65,.36,.48,.41)
 poly('#7d935c',[[-16,-8.7],[3.4,-12],[7,-13.3],[34,-27.1],[33,-35],[5,-20],[-16,-16]],-1.05,.21)
-for(let i=0;i<10;i++)tree(-13+i*4.7,-14-i*.68-Math.max(i-4,0)*2,5+R()*3)
+// Mature trees across the public footpath. The irregular spacing, heights
+// above the path and extent of ivy are visual estimates from the spring view.
+function pathTree(x,z,h,ivy=0){
+ const ground=-.84,bark=pick(['#655948','#594f42','#6c6352'])
+ const radius=.016*h,lean=R()*2*pi,offset=h*(R()*.044+.012)
+ const trunkAt=f=>[x+Math.cos(lean)*offset*f,ground+h*f,z+Math.sin(lean)*offset*f]
+ const angle=Math.atan2(offset,h),[cx,cy,cz]=trunkAt(.407)
+ put(limb,bark,cx,cy,cz,radius,h*.814/Math.cos(angle),radius,-lean,0,-angle)
+ // Let the lower forks show through the crown. Each cluster follows the
+ // tip of its own branch rather than forming a single opaque ball.
+ for(let i=0;i<18;i++){
+  const t=i/17,f=.215+.58*t+.025*R(),a=lean+i*2.4+.46*R()
+  const reach=h*(.17+.12*R())*(1-.83*t*t)
+  const rise=h*Math.min(.16+.13*R(),.894-f)
+  const [u,v,w]=winterBranch(bark,...trunkAt(f),a,reach,rise,radius*(.49-.34*t),true)
+  for(let j=0;j<5;j++){
+   const dir=a+j*2.4,d=h*.087*Math.sqrt(R()),size=h*(.054+.042*R())
+   puff(pick(green),u+d*Math.cos(dir),Math.min(ground+h-size,v+h*(R()-.37)*.12),
+    w+d*Math.sin(dir),size*1.14,size,size)
+  }
+ }
+ const [tx,,tz]=trunkAt(.82)
+ puff(pick(green),tx,ground+.91*h,tz,.102*h,.09*h,.097*h)
+ for(let j=0;j<ivy*11;j++){
+  const f=j/(11*h),[u,v,w]=trunkAt(f),a=j*2.4,r=radius*(1-.74*f)
+  puff(pick(['#254930','#385336','#486437']),u+r*Math.cos(a),v,w+r*Math.sin(a),.18,.27+R()*.15,.18)
+ }
+}
+{
+ const saved=seed
+ seed=3849
+ for(const p of [
+  [-12.4,-13.6,14.2],[-8.3,-17,16.3],[-5.7,-13.3,17.4,6],[-.5,-16.3,15],
+  [3.6,-15.4,18,8],[6.2,-19.5,14.4],[10.5,-18.3,16.6],[14.5,-21.1,19,7],
+  [17.2,-26,15],[20.9,-23.9,17.8,5],[25.7,-27.5,16.2],[30,-30,18.3]
+ ])pathTree(...p)
+ // Loose groups of taller understorey, set back behind the path-side trunks.
+ const foliage=['#364f33','#4c6639','#547442','#67834a','#728c48']
+ for(const [x,z,h] of [
+  [-12.5,-14.5,3.8],[-10.6,-15.6,4.6],[-8.9,-15.3,3.3],
+  [-4.7,-16.2,3.6],[-2.8,-16.8,4.8],[-.7,-17.5,4.3],[1.3,-17,3.4],
+  [5.1,-18.7,4.2],[7.3,-19.2,4.9],[9.4,-20.3,3.8],
+  [12.5,-21.6,3.2],[14.2,-22.9,4.7],[16.4,-24.4,4.2],[18.2,-24.8,3.6],
+  [22.1,-26.4,4.2],[24.3,-27.9,4.9],[26.5,-28.5,3.5],[30.4,-31.2,4]
+ ]){
+  puff(foliage[0],x,h*.41-.84,z,1.42,h*.46,1.34)
+  for(let j=0;j<21;j++){
+   const a=j*2.4,r=Math.sqrt(R()),y=.78-.27*r*r+.09*R()
+   puff(pick(foliage),x+1.25*r*Math.cos(a),h*y-.84,z+1.12*r*Math.sin(a),.58+.32*R(),.19*h,.74)
+  }
+ }
+ seed=saved
+ // Keep unrelated planting and materials stable after replacing both rows.
+ for(let i=0;i<10*(1+24*5);i++)R()
+}
 for(let i=0;i<145;i++){
  let x=R()*45-13,z=-10.4-(x+12)*.165-Math.max(0,x-4)*.36-R()*2
  puff(pick(green),x,.04,z-2.25,1.05,1+R(),1)
 }
-for(let i=0;i<15;i++)tree(-12+i*2.7,-13.6-i*.52-Math.max(0,i-6)*.96,6+R()*5)
+for(let i=0;i<15*(1+24*5);i++)R()
 // Entrance lawn, seen from the pond side and drive.
 terrain=true
 arches(gateRight,17.7,15.03,17.7)
@@ -2300,9 +2355,11 @@ layers[0].add(treeCrowns)
 {
  const saved=seed,x=10.15,z=9.25,bark='#77756a'
  seed=432
- disk(bark,x,z,.17,.22)
- flush();group=treeCrowns
- disk(bark,x,z,.17,2.18,.22)
+ const beech=new T.Group()
+ beech.name='Beuk'
+ treeCrowns.add(beech)
+ flush();group=beech
+ disk(bark,x,z,.17,2.4)
  put(limb,bark,x,5.25,z,.13,5.8,.13)
  for(let i=0;i<27;i++){
   const a=i*2.4,y=2.1+i*.192,r=(.74+R()*.96)*Math.sin(.57+i*.092),rise=1.36+R()*.74
@@ -2314,6 +2371,10 @@ layers[0].add(treeCrowns)
   }
  }
  flush();group=layers[0];seed=saved
+ // Keep the trunk foot fixed as the mature crown rises above the roof.
+ const scale=11.5/new T.Box3().setFromObject(beech).max.y
+ beech.scale.set(1.13,scale,1.13)
+ beech.position.set(-.13*x,0,-.13*z)
 }
 const evergreen=['#294a36','#39573a','#324e32','#476344']
 box('#654930',1.45,11.67,.21,.21,.22)
@@ -3509,10 +3570,7 @@ terrain=false
 seed=contextSeed
 poly('#a8917f',[[-14.3,-10.65],[-11.65,-10.6],[-11.63,rampEnd],[rampRight,rampTop],[fenceX(rampTop),rampTop],[-14.2,-3.4],[-15.72,-4.12]],-.87,.064)
 poly('#a8917f',[[-12,-8.49],[3.4,-11.2],[7,-12.5],[32.6,-26.4],[32.6,-29.1],[6,-14.6],[3,-13.6],[-12,-11.1]],-.86,.055)
-for(let i=0;i<125;i++){
- let z=-22+i*.31,x=25.05-z*.397
- puff(pick(green),x,vergeGrade(z)+.29,z,.58,.36+R()*.29,.49)
-}
+for(let i=0;i<125*3;i++)R() // Preserve the sequence after replacing the roadside shrubs.
 for(let i=0;i<220;i++){
  let x=7+i*.116,z=-12.55-(x-7)*.543
  beam('#897866',x,z,x-1.03,z-1.91,.013,.012,-.807)
@@ -3524,11 +3582,73 @@ function roadStrip(a,w,c,z,Z,lift=0){
  const [u,v]=edge(z),[U,V]=edge(Z)
  surface(c,[u,U,V,u,V,v])
 }
-for(const [a,w,c] of [[1,2,'#b3afa2'],[3.1,2.2,'#91a763'],[4.9,1.4,'#b87c69'],[7.65,4.1,'#858580'],[10.4,1.4,'#b87c69'],[15.6,9,'#94ac69']]){
+for(const [a,w,c] of [[1,2,'#bcb09d'],[3.1,2.2,'#80684d'],[4.9,1.4,'#b87c69'],[7.65,4.1,'#858580'],[10.4,1.4,'#b87c69'],[15.6,9,'#94ac69']]){
  roadStrip(a,w,c,-26.4,3.9)
  roadStrip(a,w,c,3.9,17.7)
 }
 for(let z=-20;z<16;z+=3)for(let a of [5.6,9.7])roadStrip(a,.07,cream,z,z+1,.012)
+// Municipal beds between the gravel footpath and cycle lane. All offsets are
+// measured from the fence, so the two metres of footpath remain unobstructed.
+{
+ const saved=seed,at=(z,d)=>15.1+(17.7-z)*17.5/44.1+d
+ seed=20675
+ const low=['#64773e','#79873d','#827848','#808c45','#566938','#908455']
+ // Open mulch under the chestnut, with small bare patches among the low scrub.
+ roadStrip(3.1,2.19,'#97775b',2.30,3.90,.003)
+ roadStrip(3.1,2.19,'#97775b',3.90,5.55,.003)
+ for(let i=0;i<184;i++){
+  const z=2.31+R()*3.21,x=at(z,2.08+R()*2.04)
+  puff(pick(['#7d604a','#b48d61','#ae9674','#614a3b']),x,vergeGrade(z)-.003,z,.046,.012,.034)
+ }
+ for(let i=0;i<114;i++)for(let row=0;row<5;row++){
+  const z=-25.85+i*.38+.18*R(),d=2.26+row*.42+.11*R(),x=at(z,d)
+  if(Math.abs(z-3.92)<1.86+.25*Math.sin(5*d)||R()<.10)continue
+  const h=.32+.16*R()+.11*Math.sin(1.46*z+d)+.065*Math.cos(3*z-d)
+  puff(pick(low),x,vergeGrade(z)+.38*h,z,.31,.56*h,.275)
+  if(R()<.66)puff(pick(green),x+.07,vergeGrade(z)+.79*h,z-.055,.17,.34*h,.135)
+ }
+ const dark=['#2d4d36','#385638','#486339','#426343'],bright=['#668534','#73993d','#8aa343','#92ac40']
+ for(const [z,d,r,h,leaves] of [
+  [-24,3.1,.96,1.68,dark],[-22.4,3.23,.86,1.14,green],[-19.8,2.91,.73,1.48,dark],
+  [-17.2,3.06,.91,1.86,green],[-15.72,3.32,.72,1.35,dark],[-14.28,3,.94,1.74,dark],
+  [-12.7,3.21,.86,1.29,green],[-11.26,3,.91,1.56,dark],[-8.35,3.21,.74,1.05,green],
+  [-5.62,2.94,.76,1.16,dark],[-3.4,3.03,.86,2.23,dark],[-2.63,3.49,.51,.79,green],
+  [9.28,2.89,.71,1.03,green],[10.61,3.08,.94,2.47,bright],[11.68,3.04,.98,2.87,bright],
+  [12.49,3.46,.65,1.31,dark],[13.17,2.88,.75,1.51,dark],[14.78,3.22,.91,1.06,green],
+  [15.93,2.99,.89,1.66,dark],[16.9,3.3,.77,1.13,green]
+ ]){
+  const x=at(z,d),y=vergeGrade(z)
+  puff(leaves[0],x,y+h*.42,z,r*.84,h*.5,r)
+  for(let i=0;i<21;i++){
+   const a=i*2.4,t=R()*.70,v=r*t*Math.sin(a),s=.24+.17*R()
+   puff(pick(leaves),x+r*t*Math.cos(a)-v*.397,y+h*(.68-.80*t*t+.11*R()),z+v,r*s,h*.22,r*s)
+  }
+ }
+ // White birch beyond the brighter shrubs, with a loose deciduous crown.
+ const z=14,x=at(z,2.98),y=vergeGrade(z)
+ put(limb,'#dcd7c5',x,y+4.85,z,.214,9.76,.214)
+ for(let i=0;i<39;i++){
+  const a=i*2.4,t=R(),r=.21*(1-.64*t)
+  puff('#60594e',x+r*Math.cos(a),y+t*9.7,z+r*Math.sin(a),r*.48,.023+R()*.062,r*.38)
+ }
+ for(let i=0;i<18;i++){
+  const a=i*2.4,t=i/18,r=(2.12+R())*(1-.64*t),rise=2.1+R()*1.23,b=y+3.46+t*6.28
+  winterBranch('#958c77',x,b,z,a,r,rise,.083-.049*t,true)
+  for(let j=0;j<4;j++){
+   const w=.57+R()*.45
+   puff(pick(green),x+r*Math.cos(a)+R()-.5,b+rise-.8+R(),z+r*Math.sin(a)+R()-.5,w*.89,w*1.22,w)
+  }
+ }
+ // Swan-neck streetlight on the driveway side of the chestnut.
+ const Z=6.6,X=at(Z,3.79),Y=vergeGrade(Z),silver='#838781'
+ disk(silver,X,Z,.064,4.8,Y-.02)
+ disk('#999d96',X,Z,.091,.93,Y-.02)
+ const arm=new T.QuadraticBezierCurve3(V(X,Y+4.76,Z),V(X,Y+5.52,Z),V(X+1.02,Y+5.52,Z+.4))
+ put(new T.TubeGeometry(arm,9,.042,7,false),silver,0,0,0,1,1,1)
+ disk('#646b69',X+1.06,Z+.41,.36,.125,Y+5.45,.19)
+ disk('#ddd9bf',X+1.06,Z+.41,.30,.043,Y+5.412,.15)
+ seed=saved
+}
 // Mature chestnut in the public planting strip opposite the gable.
 {
  flush()

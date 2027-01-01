@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Brookzicht · Garden study</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Garden Design</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#233c34;background:#faf9f3;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer,nav,aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{padding:18px 3%;justify-content:space-between}h1,b{font:normal 29px Georgia;margin:0}small{display:block;color:#637368;font:600 10px system-ui;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}nav{gap:3px;background:#e8ebe1;border-radius:26px;padding:4px}button{font:600 13px system-ui;border:none;border-radius:25px;padding:10px 16px;color:inherit;background:transparent;cursor:pointer}button:hover{background:#d6e0d1}button.on{color:white;background:#254e40}main{min-height:290px;position:relative;flex:1;background:#e9ece5}canvas{display:block;width:100%;height:100%}aside{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#fffffff2;box-shadow:0 3px 16px #16332418;border-radius:25px;gap:0;padding:4px;width:max-content;max-width:96%;justify-content:center}footer{justify-content:start;gap:3vw}footer div{flex:1;line-height:1.55;max-width:740px}span{font-size:12px;color:#597166;margin-left:auto}b{font-size:24px}@media(max-width:760px){header,footer{padding:10px 14px;gap:8px}button{font-size:11px;padding:8px}span{display:none}b,h1{font-size:21px}footer div{flex-basis:100%;font-size:12px}}
 select{font:inherit;background:#e8ebe1;border:0;color:inherit;padding:8px;border-radius:12px}header{padding:12px 2%}aside button{padding:9px 13px;font-size:12px}aside{max-width:min(96%,960px);border-radius:18px} @media(max-width:760px){aside{flex-wrap:nowrap;overflow-x:auto;justify-content:start;white-space:nowrap}nav{gap:0}nav button{padding:7px 6px}}@media(max-width:500px){aside button{padding:8px 6px;font-size:11px}}nav{border-radius:18px}nav button{padding:10px 12px}@media(max-width:600px){nav button{padding:8px 6px;font-size:11px}nav{gap:0}footer{min-height:110px}}footer button{background:#254e40;color:white;white-space:nowrap}footer button:hover{background:#436758}@media(max-width:760px){footer div{order:3}footer button{margin-left:auto}}@media(max-width:760px){header nav{width:100%;justify-content:center;row-gap:2px}}
@@ -23,7 +23,7 @@ select{font:inherit;background:#e8ebe1;border:0;color:inherit;padding:8px;border
  footer button{margin-left:auto}
 }
 </style>
-<header><div><small>Garden study</small><h1>Brookzicht</h1></div><a id="flora" href="beplanting.html"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18Q1 5 21 3Q20 21 5 18ZM2 22L15 10"/></svg>Beplanting</a><nav><button data-study="-2">As photographed</button><button data-study="-1">Base design</button><button data-study="0">Zigzag</button><button data-study="1">Crescent</button></nav></header>
+<header><div><small>3D study</small><h1>Garden Design</h1></div><a id="flora" href="beplanting.html"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18Q1 5 21 3Q20 21 5 18ZM2 22L15 10"/></svg>Beplanting</a><nav><button data-study="-2">As photographed</button><button data-study="-1">Base design</button><button data-study="0">Zigzag</button><button data-study="1">Crescent</button></nav></header>
 <main><canvas></canvas>
 <style>
 #walkMode,#walkPad{position:absolute;background:#fffef9f5;box-shadow:0 3px 16px #16332422;border-radius:22px;display:flex;align-items:center;gap:4px;padding:4px}
@@ -4371,7 +4371,7 @@ function createWalk(){
  }}
 }
 
-const viewKey='brookzicht.view.v1'
+const viewKey='gardendesign.view.v1'
 let lastView=history.state?.[viewKey]
 if(!lastView){
  try{lastView=JSON.parse(localStorage.getItem(viewKey))}catch{}

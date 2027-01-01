@@ -3287,13 +3287,15 @@ hedge(19.28,5.02,18.18,7.64,1.46,1)
 terrain=false
 flush()
 const pergolaBeds=new T.Group();concept.add(pergolaBeds);group=pergolaBeds
-// Keep the curved paving clear and taper the planting toward the table sightline.
- for(let i=0;i<36;i++){
-  const t=.966+i*.0134,r=.19+.42*Math.sin(pi*i/35),pt=polar(radius+.17+r,t)
+const pergolaSeed=seed
+// End the bed before the last 1.4 m of paving. Walk out onto the high lawn
+// and around the end of the retaining wall to reach the trampoline via the slope.
+ for(let i=0;i<=26;i++){
+  const t=.966+i*.34/26,r=.16+.42*Math.sin(pi*i/26),pt=polar(radius+.17+r,t)
   disk('#69533e',pt.x,pt.z,r,.022)
  }
  {
-  for(const [t,r,h] of [[1.005,.39,.55],[1.088,.68,.81],[1.245,.65,.62],[1.38,.54,1.04],[1.465,.3,.49]]){
+  for(const [t,r,h] of [[1.005,.36,.55],[1.095,.56,.81],[1.198,.51,.62],[1.267,.29,.43]]){
    const p=polar(radius+.17+r,t)
    puff('#39613e',p.x,h*.43,p.z,r,h*.46,r)
    for(let i=0;i<47;i++){
@@ -3310,19 +3312,20 @@ const pergolaBeds=new T.Group();concept.add(pergolaBeds);group=pergolaBeds
    if(j%7===0)puff('#dfbb7a',p.x+x,y+.065,p.z+z,.029,.128,.029)
   }
  }
-  for(const [t,r,h] of [[.993,.4,.42],[1.016,.9,.68],[1.16,.43,.56],[1.19,1.15,.82],[1.306,.44,.49],[1.34,1.09,.73],[1.44,.95,.62]])tuft(polar(radius+r,t),h,.83)
-  // Follow the outside of the quarter circle, then return down the strip alongside the screen.
-  const bend=new T.CatmullRomCurve3([localPoint(1.05,6.51),localPoint(.49,6.48),localPoint(.07,6.38),localPoint(-.13,6.12),localPoint(-.15,5.48),localPoint(-.14,4.76),localPoint(-.14,3.54)])
-  const ribbon=bend.getSpacedPoints(52)
-  ribbon.forEach((p,i)=>{
-   let r=i<12?.29:i<16?.29-(i-12)*.032:.155
+  for(const [t,r,h] of [[.993,.4,.42],[1.016,.82,.59],[1.14,.43,.56],[1.16,1.08,.72],[1.235,.87,.49],[1.274,.4,.43]])tuft(polar(radius+r,t),h,.83)
+  // Keep the narrow return beside the screen behind the last pergola post.
+  for(let i=0;i<=15;i++){
+   const p=localPoint(-.14,3.54+i*.08),r=.155
    disk('#69533e',p.x,p.z,r,.019)
    let h=.24+.09*Math.sin(i*.49)+.12*R()
    puff(pick(['#476c42','#668751','#527744']),p.x,h*.57,p.z,r*1.1,h*.65,r*1.1)
    if(i%3===0)puff('#93a75c',p.x,h,p.z,.115,.12,.115)
-  })
-  for(const [u,v,h,w] of [[.61,6.53,.61,.8],[.16,6.43,.68,.71],[-.12,6.15,.46,.54],[-.14,5.72,.59,.48],[-.14,5.22,.47,.54],[-.14,4.42,.49,.5]])tuft(localPoint(u,v),h,w)
+  }
+  for(const v of [3.78,4.35])tuft(localPoint(-.14,v),.49,.5)
  flush()
+// Keep the surrounding trees on their original sequence as this bed evolves.
+seed=pergolaSeed
+for(let i=0;i<5143;i++)R()
 
 function plantingTools(index){
  const leaf=['#476945','#527d49','#68914e','#779653','#91a359']
@@ -3747,18 +3750,37 @@ function landscapeBorders(){
    puff(pick(flowers),X,H,Z,spike?.035:.065,spike?Math.min(.13,h*.39):.051,spike?.035:.065)
   }
  }
- // The hedge is retained. Plant in runs instead of changing colour per plant.
- // Short foliage and a clear collar leave the sundial visible from the chairs.
+ // Interlocking drifts, with taller spires against the hedge and a low
+ // scalloped fringe of gold, blush and cream on the lawn and terrace edges.
+ const blush=['#edabb9','#e98791','#f9b9ba'],apricot=['#f28369','#eb9d9e','#efc5b5']
+ const gold=['#ffe28a','#f9d376','#fff2cc']
  for(const side of [-1,1]){
-  const runs=side<0?[white,white,null,violet,violet,white]:[violet,null,white,white,violet,null]
-  for(let j=0;j<24;j++){
-   const z=-2.82+j*.272,x=hedgeX(z)+side*(hedgeWidth+flowerWidth)/2*offsetAt(z)
-   const bloom=runs[Math.floor(j/4)],low=side<0&&z>2.65
+  const inside=side<0
+  const drifts=inside?[white,violet,blush,white,apricot,violet,white]:[violet,apricot,white,blush,violet,gold,blush]
+  const fringe=inside?[gold,white,blush,gold,white]:[white,blush,gold,white,apricot]
+  const at=(z,d)=>hedgeX(z)+side*(hedgeWidth/2+d)*offsetAt(z)
+  for(let j=0;j<26;j++){
+   const z=-2.82+j*.255+.044*(R()-.5),x=at(z,.19+.035*Math.sin(j*1.52))
+   const low=inside&&z>2.65,bloom=drifts[Math.floor((j+1)/4)]
    if(Math.hypot(x-dialX,z-landscapeDialZ)<.32)continue
-   clump(x,z,.195,low?.115:(side<0?.21:.27)+R()*.05,low?null:bloom)
-   if(!bloom&&j%4!==0&&!low)tuft(V(x,0,z),side<0?.31:.46,.53)
+   const h=(inside?.198:.29)+.046*Math.sin(j*1.28)+.055*R()
+   clump(x,z,.17,low?.12:h,low?white:bloom)
+   if(!low&&[2,9,16,22].includes(j))tuft(V(x,0,z),inside?.31:.49,.48)
+  }
+  for(let j=0;j<30;j++){
+   const z=-2.84+j*.222+.055*(R()-.5),x=at(z,.381+.023*Math.cos(j*.85))
+   if(Math.hypot(x-dialX,z-landscapeDialZ)<.34)continue
+   const h=(inside?.108:.153)+.04*R(),colour=fringe[Math.floor(j/6)]
+   puff(pick(leaf),x,.45*h,z,.128,h*.68,.16)
+   for(let k=0;k<3;k++){
+    const X=x+.09*(R()-.5),Z=z+.18*(R()-.5),y=h*(1.02+.32*R())
+    puff(pick(colour),X,y,Z,.056,.031,.056)
+    puff('#dc9633',X,y+.026,Z,.024,.016,.024)
+   }
   }
  }
+ // Keep the pergola planting stable when the flower mix changes.
+ seed=1099419359
  // Use the actual path and quarter-circle paving as the internal bed edge.
  const point=p=>[p.x,p.z]
  const inner=Array.from({length:25},(_,j)=>point(pathPt(j/24,.608)))

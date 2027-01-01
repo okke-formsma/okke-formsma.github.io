@@ -3288,14 +3288,17 @@ terrain=false
 flush()
 const pergolaBeds=new T.Group();concept.add(pergolaBeds);group=pergolaBeds
 const pergolaSeed=seed
-// End the bed before the last 1.4 m of paving. Walk out onto the high lawn
-// and around the end of the retaining wall to reach the trampoline via the slope.
- for(let i=0;i<=26;i++){
-  const t=.966+i*.34/26,r=.16+.42*Math.sin(pi*i/26),pt=polar(radius+.17+r,t)
-  disk('#69533e',pt.x,pt.z,r,.022)
- }
+// Leave the final 60 cm of the outer brick arc open to the lawn above the wall.
  {
-  for(const [t,r,h] of [[1.005,.36,.55],[1.095,.56,.81],[1.198,.51,.62],[1.267,.29,.43]]){
+  const end=pi/2-.60/radius,inner=[],outer=[]
+  for(let i=0;i<=56;i++){
+   const f=i/56,t=.966+f*(end-.966)
+   const a=polar(radius,t),b=polar(radius+.54+.77*Math.sin(pi*f),t)
+   inner.push([a.x,a.z])
+   outer.push([b.x,b.z])
+  }
+  poly('#69533e',inner.concat(outer.reverse()),.002,.020)
+  for(const [t,r,h] of [[1.005,.36,.55],[1.095,.56,.81],[1.205,.55,.62],[1.319,.48,.65],[1.411,.29,.43]]){
    const p=polar(radius+.17+r,t)
    puff('#39613e',p.x,h*.43,p.z,r,h*.46,r)
    for(let i=0;i<47;i++){
@@ -3312,7 +3315,7 @@ const pergolaSeed=seed
    if(j%7===0)puff('#dfbb7a',p.x+x,y+.065,p.z+z,.029,.128,.029)
   }
  }
-  for(const [t,r,h] of [[.993,.4,.42],[1.016,.82,.59],[1.14,.43,.56],[1.16,1.08,.72],[1.235,.87,.49],[1.274,.4,.43]])tuft(polar(radius+r,t),h,.83)
+  for(const [t,r,h] of [[.993,.4,.42],[1.016,.82,.59],[1.14,.43,.56],[1.16,1.08,.72],[1.235,.87,.49],[1.274,.4,.43],[1.36,.88,.53],[1.39,.28,.39]])tuft(polar(radius+r,t),h,.83)
   // Keep the narrow return beside the screen behind the last pergola post.
   for(let i=0;i<=15;i++){
    const p=localPoint(-.14,3.54+i*.08),r=.155

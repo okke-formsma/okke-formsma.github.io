@@ -1520,7 +1520,15 @@ const cube=new T.BoxGeometry(),ball=new T.DodecahedronGeometry(1,0),round=new T.
 let terrain=false
 // Relative to the house. The entrance road is halfway up from the footpath.
 const drop=.8,frontLevel=-drop/2
+const garageBack=-1.66,garageFront=6.14,garageSide=-10.91
+const moduleSize=.60,rearEdgeZ=-3.92-1.40,frontEdgeZ=11.885,turnZ=frontEdgeZ-2*moduleSize
+const houseSideX=-6.54,turnX=houseSideX-2*moduleSize,entryX=turnX+moduleSize
 const frontGrade=z=>frontLevel*T.MathUtils.clamp((z-11.9)/5.8,0,1)
+// The long fall begins at the carport slab. Blend across the garage apron
+// to keep the full width of the pedestrian return and entrance landing level.
+const driveGrade=z=>frontLevel*T.MathUtils.clamp((z-garageFront)/(17.7-garageFront),0,1)
+const approachGrade=(x,z)=>T.MathUtils.lerp(driveGrade(z),frontGrade(z),
+ T.MathUtils.clamp((x-garageSide)/(turnX-garageSide),0,1))
 const vergeGrade=z=>T.MathUtils.lerp(-drop,frontLevel,T.MathUtils.clamp((z-3.9)/(17.7-3.9),0,1))
 // The grass rises against the last 1.5 m of concrete. At the end of the
 // wall the bank already has its full width, instead of pinching to a point.
@@ -1530,7 +1538,7 @@ const slopeWidth=z=>Math.max(0,Math.min(4.5,(17.7-z)*.34))
 function grade(x,z){
  if(z>=17.7)return frontLevel
  const dx=x-slopeStart(z)
- if(dx<0)return frontGrade(z)
+ if(dx<0)return approachGrade(x,z)
  const crest=z< -7.7?-drop*T.MathUtils.clamp((-7.7-z)/(-7.7-wallToe),0,1):frontGrade(z)
  return T.MathUtils.lerp(crest,vergeGrade(z),Math.min(1,dx/slopeWidth(z)))
 }
@@ -1773,19 +1781,41 @@ const land=[[-20,18],...rearEdge,[32.6,-26.4],[15.1,17.7]]
 const corner=[10.6,-14.45],endWall=[14,-7.7],far=[15.1,17.7]
 poly('#9a815f',land,-1.06,.24)
 poly(turf,land,-.82,.02)
-const frontLeft=[-20+(18-11.9)*7/26,11.9],frontRight=[14+1.1*(11.9+7.7)/25.4,11.9]
-const upper=[frontLeft,...rearEdge,corner,endWall,frontRight]
+const frontLeft=[turnX,11.9],frontRight=[14+1.1*(11.9+7.7)/25.4,11.9]
+const upper=[frontLeft,[turnX,garageFront],[fenceX(garageFront),garageFront],...rearEdge,corner,endWall,frontRight]
 poly('#a68b66',upper,-.8,.77);poly(turf,upper,-.03,.03)
 function pitchedPatch(col,points,base,height){
  const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
  const g=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false})
  g.rotateX(-pi/2)
- const p=g.attributes.position
- for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+frontGrade(p.getZ(i)))
- g.computeVertexNormals()
- put(g,col,0,base,0,1,1,1)
+ // Follow the changing crossfall even on long triangles in the planting beds.
+ const p=g.attributes.position,vertices=[]
+ function face(a,b,c,depth){
+  if(depth>0){
+   const A=a.clone().lerp(b,.5),B=b.clone().lerp(c,.5),C=c.clone().lerp(a,.5)
+   const error=(u,v,m)=>Math.abs((approachGrade(u.x,u.z)+approachGrade(v.x,v.z))/2-approachGrade(m.x,m.z))
+   if(Math.max(error(a,b,A),error(b,c,B),error(c,a,C))>.0015){
+    face(a,A,C,depth-1);face(A,b,B,depth-1);face(C,B,c,depth-1);face(A,B,C,depth-1)
+    return
+   }
+  }
+  for(const v of [a,b,c])vertices.push(v.x,v.y+approachGrade(v.x,v.z),v.z)
+ }
+ const at=i=>new T.Vector3().fromBufferAttribute(p,i)
+ for(let i=0;i<p.count;i+=3)face(at(i),at(i+1),at(i+2),6)
+ const patch=new T.BufferGeometry()
+ patch.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ patch.computeVertexNormals()
+ put(patch,col,0,base,0,1,1,1)
 }
-pitchedPatch(turf,[frontLeft,frontRight,far,[-19.92,17.7]],-.035,.035)
+pitchedPatch(turf,[frontLeft,frontRight,far,[turnX,17.7]],-.035,.035)
+pitchedPatch(turf,[[fenceX(garageFront),garageFront],[turnX,garageFront],[turnX,17.7],[-19.92,17.7]],-.035,.035)
+function driveSurface(){
+ const g=new T.PlaneGeometry(14,14,140,140),p=g.attributes.position
+ for(let i=0;i<p.count;i++)p.setZ(i,approachGrade(p.getX(i)-13,12-p.getY(i)))
+ g.computeVertexNormals()
+ return g
+}
 function surface(col,tris){
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(tris.flat(),3));g.computeVertexNormals()
  if(col===turf)return texturedSurface(g,turf)
@@ -1833,7 +1863,6 @@ for(let i=0;i<90;i++){let z=-18+i*.373,x=21.5-z*.397;if(z<-.8||z>6)puff(pick(gre
 for(let i=0;i<2*24*5;i++)R()
 terrain=false
 // Slabs only along the garage side wall, between its two corners.
-const garageBack=-1.66,garageFront=6.14,garageSide=-10.91
 {
  const tones=['#b9b9b1','#c4c3bb','#bfbeb6','#bbbcb6']
  const strip=(a,b,r,l)=>[[r,a],[r,b],[l(b),b],[l(a),a]]
@@ -1895,10 +1924,7 @@ poly('#aa9581',[[gateLeft,17.7],[gateRight,17.7],[-15.04,19.1],[-15.6,27],[-22,2
  c.restore()
  }
  const tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const driveGeometry=new T.PlaneGeometry(14,14,1,140)
- const positions=driveGeometry.attributes.position
- for(let i=0;i<positions.count;i++)positions.setZ(i,frontGrade(12-positions.getY(i)))
- driveGeometry.computeVertexNormals()
+ const driveGeometry=driveSurface()
  const drive=new T.Mesh(driveGeometry,new T.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:1}))
  drive.rotation.x=-pi/2;drive.position.set(-13,.041,12);drive.receiveShadow=true;originalDrive.add(drive)
  seed=saved
@@ -1906,8 +1932,6 @@ poly('#aa9581',[[gateLeft,17.7],[gateRight,17.7],[-15.04,19.1],[-15.6,27],[-22,2
 // A 600 mm module with cut perimeter pieces, independent of each run's length.
 // Side returns read from the 10.152 m plan (Boekje 02.2, p.18).
 const sideReveal=.35,kitchenTeak=-.14+sideReveal,angledTeak=.15-sideReveal
-const moduleSize=.60,rearEdgeZ=-3.92-1.40,frontEdgeZ=11.885,turnZ=frontEdgeZ-2*moduleSize
-const houseSideX=-6.54,turnX=houseSideX-2*moduleSize,entryX=turnX+moduleSize
 function tileGrid(x0,x1,z0,z1,originX,originZ,alongFence=false){
  const outline=(a,b,c,d)=>{
   const rect=[[a,c],[b,c],[b,d],[a,d]]
@@ -2183,9 +2207,7 @@ const parkingFlowers=new T.Group();parkingDrive.add(parkingFlowers)
  seed=pavingSeed
  c.restore()
  const tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const g=new T.PlaneGeometry(14,14,1,140),pos=g.attributes.position
- for(let i=0;i<pos.count;i++)pos.setZ(i,frontGrade(12-pos.getY(i)))
- g.computeVertexNormals()
+ const g=driveSurface()
  const drive=new T.Mesh(g,new T.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:1}))
  drive.rotation.x=-pi/2;drive.position.set(-13,.041,12);drive.receiveShadow=true;group.add(drive)
  pitchedPatch('#79614b',[[grassEndX,grassEnd],[right+.06,grassEnd],[right+.06,tileEdgeZ],[-6.53,tileEdgeZ],[-6.08,13.2],[-6.25,15.3],[-6.21,17.7],[gateRight,17.7]],.002,.025)
@@ -2202,9 +2224,16 @@ const parkingFlowers=new T.Group();parkingDrive.add(parkingFlowers)
 }
 // Cars use local +Z for the bonnet. Tilt the entire assembly with the paving.
 function parkedCar(x,z,yaw,{name,length,width,mirrors,height,wheelbase,paint,estate=false}){
- const car=new T.Group(),slope=yaw===0?0:Math.atan(-frontLevel/5.8)
- car.position.set(x,frontGrade(z)+(yaw===0?.048:.041),z)
- car.rotation.set(slope,yaw,0,'XYZ')
+ const car=new T.Group()
+ car.position.set(x,.048,z)
+ if(yaw!==0){
+  // Fit the body plane to the four tyre contacts on the twisting apron.
+  const u=wheelbase/2,v=width*.748/1.8
+  const a=grade(x-u,z-v),b=grade(x+u,z-v),c=grade(x-u,z+v),d=grade(x+u,z+v)
+  car.position.y=(a+b+c+d)/4+.041
+  car.rotation.set(Math.atan((a+b-c-d)/(4*v)),0,Math.atan((b+d-a-c)/(4*u)),'XYZ')
+  car.rotateY(yaw)
+ }
  car.name=name
  // Body envelope including plates, roof rails and the outer edges of the mirrors.
  car.scale.set(width/1.8,height/(estate?1.649:1.505),length/4.302)
@@ -3473,7 +3502,7 @@ const contextSeed=seed
 terrain=false
 {
  const edge=z=>fenceX(z)-.54
- plantedHedge(edge(26.9),26.9,edge(rampTop),rampTop,2.50,1,beechLeaves,frontGrade)
+ plantedHedge(edge(26.9),26.9,edge(rampTop),rampTop,2.50,1,beechLeaves,driveGrade)
  plantedHedge(edge(rampTop),rampTop,-11.63-rampWidth-.54,rampEnd,2.50,1,beechLeaves,
   z=>-drop*(z-rampTop)/(rampEnd-rampTop))
 }

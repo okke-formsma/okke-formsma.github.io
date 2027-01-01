@@ -4526,7 +4526,7 @@ function seasonPlants(){
    }else if(flower)scale=blossom
    else if(crown){
     scale=leaf
-    c.lerp(lime,fresh).lerp(bronzes[j%5],autumn)
+    c.lerp(lime,fresh).lerp(bronzes[j%5],month===9?.06:autumn)
    }else if(beech){
     // Retained copper foliage on the clipped beech hedge.
     c.lerp(lime,fresh).lerp(bronzes[j%5],.83*Math.max(1-leaf,autumn))

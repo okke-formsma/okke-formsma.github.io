@@ -2321,7 +2321,12 @@ const parkingFlowers=new T.Group();parkingDrive.add(parkingFlowers)
  const c=map.getContext('2d')
  c.scale(scale,scale);c.translate(20,-5)
  c.beginPath()
- c.moveTo(fenceX(garageFront),garageFront)
+ // Clip the proposed brick apron around a small soil pocket at the post.
+ const pocketEnd=garageFront+.8
+ const pocket=[[fenceX(garageFront),garageFront],[fenceX(garageFront)+.72,garageFront],
+  [fenceX(pocketEnd)+.72,pocketEnd],[fenceX(pocketEnd),pocketEnd]]
+ pitchedPatch('#634a37',pocket,.002,.025)
+ c.moveTo(...pocket[3]);c.lineTo(...pocket[2]);c.lineTo(...pocket[1])
  for(const [x,z] of [[turnX,garageFront],[turnX,tileEdgeZ],[right+.06,tileEdgeZ],[right+.06,grassEnd],[grassEndX,grassEnd],[gateRight,17.7],[gateLeft,17.7],[fenceX(10.43),10.43]])c.lineTo(x,z)
  c.closePath();c.clip()
  c.fillStyle='#695447';c.fillRect(-20,5,14,14)
@@ -3984,22 +3989,19 @@ function buildCherryEntrance(){
   puff(pick(evergreen),u,top-.12,v,.16,.22,.16)
   if(j%2)puff('#fff0f2',u,top+.075,v,.086,.084,.085)
  }
- // Share one narrow terracotta planter at the front post. Its entire rim
- // stays on the carport slab, just inside the transition to the drive.
+ // Both plants root in the paved apron cutout, ahead of the carport slab.
+ flush();group=parkingDrive
  const fasciaZ=garageFront-.0375,postZ=fasciaZ-.24,postX=fenceX(postZ)+.44
- const potX=postX+.30,potZ=garageFront-.20
- put(new T.CylinderGeometry(.18,.139,.52,24),'#ae583c',potX,.308,potZ,1,1,1)
- disk('#ca7955',potX,potZ,.19,.068,.542)
- disk('#544534',potX,potZ,.17,.008,.61)
- disk('#584435',potX+.035,potZ,.021,1.22,.618)
+ const rootZ=garageFront+.47,rootX=fenceX(rootZ)+.40,ground=driveGrade(rootZ)+.027
+ disk('#584435',rootX,rootZ,.03,1.96,ground-.015)
  for(let j=0;j<68;j++){
-  const f=j/67,a=j*2.4,r=.165*(1-.82*f**3)
-  puff(pick(evergreen),potX+.035+r*.4*Math.cos(a),.78+1.23*f,potZ+r*.4*Math.sin(a),r*.76,.13,r*.76)
+  const f=j/67,a=j*2.4,r=.205*(1-.82*f**3)
+  puff(pick(evergreen),rootX+r*.4*Math.cos(a),ground+.19+1.79*f,rootZ+r*.4*Math.sin(a),r*.76,.15,r*.76)
  }
- // The flowering stem leaves the same pot, hugs the post and turns
- // onto the outside face of the short front fascia.
+ // Train the flowering stem back from the soil to the outer post and fascia.
  const stem=new T.CatmullRomCurve3([
-  V(potX-.12,.61,potZ),V(postX+.035,.87,postZ+.12),V(postX-.045,1.48,postZ+.12),
+  V(postX-.12,.012,garageFront+.11),V(postX-.075,.32,postZ+.16),
+  V(postX+.035,.87,postZ+.12),V(postX-.045,1.48,postZ+.12),
   V(postX+.035,2.12,postZ+.12),V(postX,2.35,fasciaZ+.05),
   V(postX+.28,2.54,fasciaZ+.055),V(postX+.91,2.49,fasciaZ+.055),V(postX+1.48,2.57,fasciaZ+.055)
  ])
@@ -4007,13 +4009,14 @@ function buildCherryEntrance(){
  for(let j=0;j<94;j++){
   const f=j/93,p=stem.getPointAt(f),a=2.4*j
   const spread=.045+.095*Math.sin(13*f)**2+.035*R()
-  const u=p.x+spread*Math.cos(a),v=p.y+spread*Math.sin(a)
+  const u=p.x+spread*Math.cos(a),v=Math.max(.12,p.y+spread*Math.sin(a))
   puff(pick(green),u,v,p.z+.024,.06+.057*R(),.084,.063)
   if(R()<.12+.32*Math.max(0,Math.cos(32*f))) {
    const r=.027+.029*R()
    puff('#fff0f2',u,v,p.z+.085,r,r,.034)
   }
  }
+ flush();group=cherry
  seed=834282529 // Keep the cherry border independent of the garage planting.
  // The former tree bed is now parking. Keep the old 4.24 m tree's
  // distance from the road, moving it onto the lawn side of the gravel.

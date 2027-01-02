@@ -2063,12 +2063,6 @@ hedge(.65,8.65,7.6,8.65,.76)
 }
 terrain=true
 hedge(-8.77,17.18,-6.06,17.18,.92,.78);
-for(let [x,z,X,Z] of [garageFence]){
- for(let y=.12;y<1.11;y+=.2)for(let k=0;k<80;k++){
-  const at=t=>[x+(X-x)*t/80,z+(Z-z)*t/80]
-  beam('#46554a',...at(k),...at(k+1),.027,.02,y)
- }
- let n=Math.ceil(Math.hypot(x-X,z-Z)/2);for(let i=0;i<=n;i++)box(black,x+(X-x)*i/n,z+(Z-z)*i/n,.06,.06,1.16)}
 terrain=false
 // The rail follows the concrete return. The reed mat stops before the paving.
 const iron='#263e39'
@@ -3959,21 +3953,9 @@ function buildCherryEntrance(){
  // Low flowers beneath the front window.
  box('#69543f',-4.22,10.11,4.24,1.01,.025)
  flowers(-4.22,10.11,4.09,.86,.025)
- // Follow the neighbour's fence with a low taper, clear of the gate.
- const stripEdge=t=>fenceX(6.14+t*10.68)+.17+.59*Math.sin(pi*(.19+.81*t))**.8
- const lip=Array.from({length:42},(_,i)=>[stripEdge(i/41),6.14+10.68*i/41])
- pitchedPatch('#5d4739',[[fenceX(6.14),6.14],...lip,[fenceX(16.82),16.82]],.042,.016)
+ // Preserve the planting sequence independently of the unplanted drive edge.
+ seed=1584413091
  terrain=true
- for(let i=0;i<55;i++){
-  const t=(i+.5)/55,v=6.14+t*10.68,u=fenceX(v)+.52*(stripEdge(t)-fenceX(v))
-  const r=.49*(stripEdge(t)-fenceX(v)),h=.19+r*(.79+.52*Math.cos(21*t))
-  puff(pick(green),u,h*.5+.05,v,r,h*.57,.28)
-  for(let j=0;j<7;j++){
-   const X=u+r*(R()-.35),Z=v+.24*(R()-.5),H=h+.07+.14*R()
-   box('#607446',X,Z,.009,.009,H-.12,.13)
-   puff(i%13<6?'#7443a6':'#fff0f2',X,H,Z,.046,i%13<6?.125:.057,.046)
-  }
- }
  // Keep the gate mouth open. Rise gradually in the strip behind the rail.
  for(const [x,h] of [[-13.88,.8],[-13.16,1.08],[-12.42,1.23],[-11.68,1.06],[-10.94,.89]]){
   for(let j=0;j<32;j++){
@@ -3991,7 +3973,7 @@ function buildCherryEntrance(){
   }
  }
  terrain=false
- // A terracotta pot against the masonry and a climber on the outer post.
+ // A terracotta pot against the garage masonry.
  const px=-10.89,pz=6.67
  put(new T.CylinderGeometry(.358,.22,.52,24),'#ae583c',px,.295,pz,1,1,1)
  disk('#ca7955',px,pz,.38,.085,.50)
@@ -4002,13 +3984,7 @@ function buildCherryEntrance(){
   puff(pick(evergreen),u,top-.12,v,.16,.22,.16)
   if(j%2)puff('#fff0f2',u,top+.075,v,.086,.084,.085)
  }
- const postZ=garageFront-.0375-.24,postX=fenceX(postZ)+.44
- for(let i=0;i<70;i++){
-  const t=i/69,u=postX+Math.max(0,t-.65)*4.1+.08*Math.sin(30*t)
-  const y=.16+2.17*Math.min(1,t/.65),v=postZ+.12+.11*Math.cos(30*t)
-  puff(pick(green),u,y,v,.135+.10*R(),.155,.145)
-  if(i%3===0)puff('#fff0f2',u,y+.04,v+.14,.078,.073,.064)
- }
+ seed=834282529 // Keep the cherry border independent of the garage planting.
  // The former tree bed is now parking. Keep the old 4.24 m tree's
  // distance from the road, moving it onto the lawn side of the gravel.
  const x=-5.10,z=14.65
@@ -4943,7 +4919,7 @@ function caption(){
  if(!active&&optionFocus&&!optionsPanel.hidden){
   const entry=optionFocus!=='veg'
   document.querySelector('b').textContent=entry?'Kers en bloemborder':'Moestuin'
-  document.querySelector('footer div').textContent=entry?'De kers verhuist van de parkeerplek naar de bredere border. De bloemen langs de oprit komen bij de voordeur terug. De droogmolen blijft staan.':'Kies de twee bakken van 1,80 × 0,90 m bij de keuken, de eetbare border langs het pad naar de pergola of allebei.'
+  document.querySelector('footer div').textContent=entry?'De kers verhuist van de parkeerplek naar de bredere border. Langs de hoge beukenhaag blijft de oprit vrij om te keren. De droogmolen blijft staan.':'Kies de twee bakken van 1,80 × 0,90 m bij de keuken, de eetbare border langs het pad naar de pergola of allebei.'
   return
  }
  const pondInfo={

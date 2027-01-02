@@ -49,36 +49,9 @@ body.walking aside,body.walking footer span,body.walking #walkTour,#walkPad[hidd
 #weather input{width:100%;margin:0;accent-color:#254e40;height:22px;cursor:pointer}
 @media(max-width:700px){#weather{right:8px;top:8px;font-size:11px}#weather summary{padding:9px 11px}body.walking #weather{top:56px}}
 @media(max-width:365px){#weather{top:56px}}
-</style>
-<style>
-#options{position:absolute;left:16px;top:68px;z-index:1;background:#fffef9fa;box-shadow:0 3px 16px #16332422;border-radius:20px;font:600 13px system-ui;max-height:calc(100% - 74px);overflow:auto}
-#options summary{cursor:pointer;padding:11px 15px}
-#options section{width:min(252px,88vw);padding:6px 14px 12px;border-top:1px solid #dfe5da}
-#options div,#options label{display:flex;align-items:center;gap:7px;min-height:32px}
-#options div{justify-content:space-between}
-#options label,#options input{cursor:pointer;font-size:13px;font-weight:450}
-#options input{accent-color:#254e40;width:16px;height:16px;margin:0}
-#options button{color:#254e40;font-size:12px;padding:6px 9px;text-decoration:underline}
-body.walking #options section:last-child,body.walking #options button{display:none}
-@media(max-width:700px){#options{left:8px;top:56px;font-size:12px}#options summary{padding:10px 12px}#weather[open]{z-index:2}}
-@media(max-width:365px){#options,body.walking #options{top:102px;max-height:calc(100% - 106px)}}
-</style>
-<details id="options" hidden>
-<summary>Moestuin &amp; entree</summary>
-<section>
-<div>Moestuin<button data-focus="veg" aria-label="Bekijk moestuin">Bekijk</button></div>
-<label><input type="checkbox" id="beds">Bakken bij de keuken</label>
-<label><input type="checkbox" id="potager">Eetbare border bij de pergola</label>
-</section>
-<section>
-<div>Entree<button data-focus="drive">Aanrijden</button><button data-focus="entry" aria-label="Bekijk entree">Bij huis</button></div>
-</section>
-</details>
-<style>
 #weather{max-height:calc(100% - 78px);overflow:auto}
 @media(max-width:700px){
- body.walking #weather{top:102px;max-height:calc(100% - 110px)}
- body.walking #options{top:56px;max-height:calc(100% - 64px)}
+ #weather[open]{z-index:2}
  #weather[open]~#walkPad{z-index:0}
 }
 #weather #sunshine>summary{border-top:1px solid #dfe5da;font-size:12px;padding:10px 14px}
@@ -107,9 +80,9 @@ body.walking #options section:last-child,body.walking #options button{display:no
 </details>
 </details>
 <div id="walkMode"><button aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="M5 12l2-4 5-1 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg><strong>Rondlopen</strong></button>
-<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><option>Oprit</option><option>Entree</option><option>Moestuin</option><option>Pergola</option><option>Bistro</option><option>Vijverzicht</option><option>Achterterras</option><option>Gazon</option></select></div>
+<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><option>Oprit</option><option>Entree</option><option>Moestuin</option><option>Pergola</option><option>Bistro</option><option>Achterterras</option><option>Gazon</option></select></div>
 <div id="walkPad" hidden><button data-key="KeyW" aria-label="Vooruit">↑</button><button data-key="KeyA" aria-label="Stap links">←</button><button data-key="KeyS" aria-label="Achteruit">↓</button><button data-key="KeyD" aria-label="Stap rechts">→</button></div>
-<aside><button>Overview</button><button>Plan</button><button>Pergola</button><button>Bistro</button><button>Pond view</button><button>Entrance</button><button title="Pond map">Pond map</button><button hidden>Schommels</button></aside></main>
+<aside aria-label="Views"><button>Overview</button><button>Plan</button><button>Pergola</button><button>Bistro</button><button>Moestuin</button><button>Entrance</button><button>Aanrijden</button><button>Bij huis</button><button hidden>Schommels</button></aside></main>
 <footer><b></b><div></div><span>Drag to orbit · Scroll to zoom<br>Right-drag to pan</span></footer>
 <script>/*The MIT License
 
@@ -4130,7 +4103,6 @@ const studies=[
  ['Crescent','From the front door, turn off the brick path before the corner tree. Five arches sweep around its lawn side, leaving the view from the bistro open.'],
 ]
 const gardens=[]
-let potagerFlowers
 // Landschap is the shared foundation for the main viewer's proposed designs.
 // Keep the original flower beds available in the separate colour and lawn studies.
 {
@@ -4402,12 +4374,6 @@ function landscapeBorders(){
   [10.14,-6.69],[9.89,-6.25],[9.02,-6.08],[7.54,-5.65],[6.57,-5.50],inner[0]
  ].map(([x,z])=>V(x,0,z)))
  poly('#69533e',[...inner,...back.getPoints(32).slice(0,-1).map(point)],.002,.015)
- // Keep the curved soil footprint in both versions of this bed.
- flush()
- const borderParent=group
- potagerFlowers=new T.Group()
- borderParent.add(potagerFlowers)
- group=potagerFlowers
  for(const [x,z,r,h,colour] of [
   [6.21,-5.64,.225,.21,white],[6.36,-5.98,.31,.23,white],[6.64,-6.39,.31,.27,white],[6.89,-6.82,.33,.32,white],
   [7.28,-7.23,.33,.37,null],[7.58,-7.64,.29,.33,null],
@@ -4420,8 +4386,6 @@ function landscapeBorders(){
   tuft(V(x,0,z),h,.81)
   for(let j=0;j<7;j++)puff('#e5d7a8',x+.19*Math.sin(j),h+.06*R(),z+.14*Math.cos(j),.014,.065,.014)
  }
- flush()
- group=borderParent
  // Tuck the outer drift directly under the clipped hedge beside the public path.
  const outer=new T.CatmullRomCurve3([
   [1.32,-10.39],[1.68,-9.81],[2.46,-9.24],[3.32,-9.27],[4.36,-9.89],
@@ -4518,17 +4482,12 @@ const cropYear={
  chives:    [0,.08,.42,.81,.97,1,1,1,.84,.59,.22,0],
  calendula: [0,0,0,.15,.65,1,1,1,1,.72,.08,0],
  tomato:    [0,0,0,0,.31,.76,1,1,.95,.53,0,0],
- strawberry:[.39,.38,.55,.81,.96,1,1,1,.94,.85,.67,.46],
- thyme:     [.72,.71,.76,.83,.94,1,1,1,.99,.94,.88,.79]
 }
 const cropBloom={
  chives:    [0,0,0,.09,.85,1,.33,.06,0,0,0,0],
  calendula: [0,0,0,0,.32,1,1,1,1,.77,0,0],
  tomato:    [0,0,0,0,0,.44,.92,1,1,.35,0,0],
- strawberry:[0,0,0,.31,1,1,.26,.1,0,0,0,0],
- thyme:     [0,0,0,0,.25,1,1,.34,0,0,0,0]
 }
-const strawberryFruit=[0,0,0,0,.33,1,1,.46,.08,0,0,0]
 const vegetableMeshes=[]
 function updateVegetableSeason(month){
  const i=month-1,matrix=new T.Matrix4(),colour=new T.Color(),youngFruit=new T.Color('#a2b94c')
@@ -4545,7 +4504,7 @@ function updateVegetableSeason(month){
    if(!stake)matrix.setPosition(x+(e[12]-x)*growth,y+(e[13]-y)*growth,z+(e[14]-z)*growth)
    mesh.setMatrixAt(j,matrix)
    colour.copy(tint)
-   if(fruit&&month<=6)colour.lerp(youngFruit,kind==='tomato'?.96:month<6?.85:0)
+   if(fruit&&month<=6)colour.lerp(youngFruit,.96)
    mesh.setColorAt(j,colour)
   }
   mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
@@ -4553,14 +4512,12 @@ function updateVegetableSeason(month){
  }
 }
 
-// Both options use the same metre grid as the kitchen terrace. Keep them out
-// of the fixed scene layers so they can be shown independently.
+// Permanent raised beds on the kitchen terrace grid.
 function buildVegetables(){
  const state=[group,seed,terrain]
- const beds=new T.Group(),potager=new T.Group()
- beds.name='Moestuinbakken';potager.name='Eetbare border'
- beds.visible=potager.visible=false
- scene.add(beds,potager)
+ const beds=new T.Group()
+ beds.name='Moestuinbakken'
+ scene.add(beds)
  flush()
  terrain=false
  const lettuce=['#73982f','#9abd46','#c3d95a'],red=['#672d3a','#87384c','#ae5152']
@@ -4568,15 +4525,15 @@ function buildVegetables(){
  // Record the root of each plant while keeping one draw call per geometry.
  // Use distinct foliage geometry so the generic flower calendar skips crops.
  const foliage=ball.clone(),roots=new Map()
- const petals=new Set([0xbc8bd1,0xf8a639,0xf9d376,0xa04b22,0xfffae8,0xc9a7d6])
- const fruits=new Set([0xce3929,0xd84528,0xc53720,0xf6952b,0xa1b942])
+ const petals=new Set([0xbc8bd1,0xf8a639,0xf9d376,0xa04b22])
+ const fruits=new Set([0xd84528,0xc53720,0xf6952b,0xa1b942])
  function planted(kind,x,z,y){
   for(const [geo,items] of batches){
    if(!roots.has(geo))roots.set(geo,[])
    const parts=roots.get(geo)
    while(parts.length<items.length){
     const [base,tint]=items[parts.length],hex=tint.getHex(),fruit=fruits.has(hex)
-    const bloom=hex===0xce3929?strawberryFruit:fruit||petals.has(hex)?cropBloom[kind]:null
+    const bloom=fruit||petals.has(hex)?cropBloom[kind]:null
     parts.push({base,tint,kind,x,y,z,bloom,fruit,stake:hex===0xbd8d53})
    }
   }
@@ -4660,51 +4617,8 @@ function buildVegetables(){
  }
  for(let i=0;i<3;i++)tomato(2.94+.51*i,centre-.137,soil)
  finishCrops()
- group=potager
- seed=3517
- // Low edible drifts follow the brick paving. The two inset stones serve
- // the broad centre of the bed from the path.
- for(const [x,z] of [[6.37,-6.46],[6.88,-6.34]])
-  put(round,'#b49d80',x,.031,z,.215,.039,.159,-.24)
- flush()
- const y=.019
- for(let j=0;j<7;j++){
-  const p=polar(radius+.25,.553+.067*j)
-  if(j===0||j===6)calendula(p.x,p.z,y)
-  else chives(p.x,p.z,y)
- }
- for(let j=0;j<5;j++){
-  const p=polar(radius+.69,.566+.073*j)
-  rosette(p.x,p.z,y,.235,chard,j%2?'#c73b33':'#e7aa3b')
- }
- for(let i=0;i<6;i++){
-  const x=6.85+.283*i,z=-6.93-.21*Math.sin(i*.68)
-  rosette(x,z,y,.154,i%3?lettuce:red)
-  if(i>1)rosette(x,z+.33,y,.151,i%2?red:lettuce)
- }
- for(const [x,z] of [[6.23,-5.77],[6.63,-5.83],[6.89,-7.38],[7.38,-6.12],[8.65,-6.39],[9.69,-6.56]])
-  calendula(x,z,y)
- // Strawberries and thyme form the low edge facing the lawn.
- for(const [x,z] of [[6.25,-6.10],[6.61,-6.01],[7.08,-5.95],[7.66,-6.07],[8.04,-6.18],[8.37,-6.31],[8.97,-6.39],[9.34,-6.53],[9.87,-6.84]]){
-  rosette(x,z,y,.19,berry)
-  for(let k=0;k<6;k++){
-   const a=k*2.4,u=x+.134*Math.cos(a),v=z+.134*Math.sin(a)
-   if(k%2)puff('#ce3929',u,.104,v,.028,.04,.028)
-   else puff('#fffae8',u,.154,v,.03,.015,.03)
-  }
-  planted('strawberry',x,z,y)
- }
- for(const [x,z] of [[6.56,-6.86],[7.17,-6.73],[7.73,-6.46],[8.97,-6.81],[9.35,-6.87],[9.97,-6.62]]){
-  for(let j=0;j<18;j++){
-   const a=j*2.4,r=.165*R(),u=x+r*Math.cos(a),v=z+r*Math.sin(a)
-   puff(pick(['#698451','#7a9459','#65805a']),u,.086,v,.079,.081,.071)
-   if(j%3===0)puff('#c9a7d6',u,.162,v,.03,.024,.03)
-  }
-  planted('thyme',x,z,y)
- }
- finishCrops()
  ;[group,seed,terrain]=state
- return {beds,potager}
+ return beds
 }
 
 let study=-1
@@ -4719,9 +4633,16 @@ const draw=()=>{
  renderer.render(scene,camera)
 }
 controls.addEventListener('change',draw)
-const presets=[
- [0,49], [1,45], [9,56], [10,56], [13,56], [30,39], [31,47], [32,53]
-]
+// Camera position, target, field of view and optional portrait framing.
+const presets={
+ Overview:[views[0],49,true], Plan:[views[1],45,true],
+ Pergola:[views[9],56], Bistro:[views[10],56],
+ Moestuin:[[2.175,4.4,-10.8,2.175,.32,-6.1],55,true],
+ Entrance:[views[30],39],
+ Aanrijden:[[-17.25,1.05,19.5,-11,1.05,8],66],
+ 'Bij huis':[[-9.5,7.8,15.8,-3,.85,11.8],55,true],
+ Schommels:[[26.55,6.7,6.4,15.4,.85,2.43],53]
+}
 const tour=document.createElement('button')
 tour.id='walkTour'
 tour.textContent='Walk through →'
@@ -4735,7 +4656,11 @@ function stopTour(){
 controls.addEventListener('start',stopTour)
 const weatherPanel=document.querySelector('#weather')
 const monthControl=document.querySelector('#month'),timeControl=document.querySelector('#minutes')
-if(matchMedia('(max-width: 700px), (max-height: 570px)').matches)weatherPanel.open=false
+const compactWeather=matchMedia('(max-width: 700px), (max-height: 570px)')
+if(compactWeather.matches)weatherPanel.open=false
+compactWeather.addEventListener('change',()=>{
+ if(compactWeather.matches)weatherPanel.open=false
+})
 const monthNames='Januari Februari Maart April Mei Juni Juli Augustus September Oktober November December'.split(' ')
 let month=6,minutes=900,manualTime=false
 // Cache the original instance transforms. Each month is derived directly from summer,
@@ -4855,7 +4780,7 @@ function shadeTest(){
  const obstacles=[],local=new T.Matrix4(),world=new T.Matrix4(),bounds=new T.Box3()
  scene.updateMatrixWorld(true)
  function collect(o){
-  if(!o.visible||o===vegetables.beds||o===vegetables.potager||o===potagerFlowers)return
+  if(!o.visible||o===kitchenBeds)return
   if(o.isMesh&&o.castShadow){
    const geo=o.geometry
    if(!geo.boundingBox)geo.computeBoundingBox()
@@ -4914,7 +4839,6 @@ function updateSunHours(){
   const spots=[
    ['Keukenbak 1',[.32,.9,1.48].map(x=>V(x,.65,-5.77))],
    ['Keukenbak 2',[2.87,3.45,4.03].map(x=>V(x,.65,-5.77))],
-   ['Eetbare border',[V(6.7,.3,-6.3),V(7.7,.3,-7),V(9,.3,-6.6)]],
    ['Pergola',[1.7,2.5,3.3].map(z=>localPoint(2,z).setY(1.12))],
    ['Bistro',[-.5,0,.5].map(z=>V(cafeX,1.12,cafeZ+z))]
   ]
@@ -4984,48 +4908,7 @@ for(const input of [monthControl,timeControl]){
  }
  input.onchange=saveView
 }
-const optionsPanel=document.querySelector('#options')
-const vegetables=buildVegetables(),cherryEntrance=buildCherryEntrance()
-const compactOptions=matchMedia('(max-width: 700px), (max-height: 570px)')
-for(const [panel,other] of [[optionsPanel,weatherPanel],[weatherPanel,optionsPanel]]){
- panel.addEventListener('toggle',()=>{if(panel.open&&compactOptions.matches)other.open=false})
-}
-compactOptions.addEventListener('change',()=>{
- if(compactOptions.matches)weatherPanel.open=false
-})
-function showOptions(){
- optionsPanel.hidden=study < -1 || study > 1
- for(const [key,g] of Object.entries(vegetables))
-  g.visible=!optionsPanel.hidden&&document.getElementById(key).checked
- potagerFlowers.visible=!vegetables.potager.visible
- cherryEntrance.visible=!optionsPanel.hidden
- entryHedge.visible=optionsPanel.hidden
- renderer.shadowMap.needsUpdate=true
-}
-let optionFocus=''
-optionsPanel.onchange=()=>{showOptions();caption();draw();saveView();updateSunHours();queueReflections()}
-for(const button of optionsPanel.querySelectorAll('button'))button.onclick=()=>{
- stopTour()
- optionFocus=button.dataset.focus
- const entry=optionFocus==='entry'
- document.querySelector('aside .on')?.classList.remove('on')
- const drive=optionFocus==='drive'
- camera.fov=drive?66:55
- camera.updateProjectionMatrix()
- if(drive){
-  camera.position.set(-17.25,1.05,19.5)
-  controls.target.set(-11,1.05,8)
- }else if(entry){
-  camera.position.set(-9.5,7.8,15.8)
-  controls.target.set(-3,.85,11.8)
- }else{
-  camera.position.set(4.8,6.6,-11.8)
-  controls.target.set(4.8,.2,-6.2)
- }
- if(!drive)camera.position.sub(controls.target).multiplyScalar(Math.max(1,1.35/camera.aspect)).add(controls.target)
- if(compactOptions.matches)optionsPanel.open=false
- controls.update();caption();draw();saveView()
-}
+const kitchenBeds=buildVegetables(),cherryEntrance=buildCherryEntrance()
 const walker=createWalk()
 function placePlayset(){
  terraceTree.visible=study!==2
@@ -5048,17 +4931,12 @@ function caption(){
  }
  tour.hidden=study!==0&&study!==1
  const active=document.querySelector('aside .on')?.textContent
- if(!active&&optionFocus&&!optionsPanel.hidden){
-  const entry=optionFocus!=='veg'
-  document.querySelector('b').textContent=entry?'Kers en bloemborder':'Moestuin'
-  document.querySelector('footer div').textContent=entry?'De kers verhuist van de parkeerplek naar de bredere border. Langs de hoge beukenhaag blijft de oprit vrij om te keren. De droogmolen blijft staan.':'Kies de twee bakken van 1,80 × 0,90 m bij de keuken, de eetbare border langs het pad naar de pergola of allebei.'
-  return
+ const viewInfo={
+  Moestuin:['Moestuin','Twee verhoogde bakken van 1,80 × 0,90 m staan bij de keuken.'],
+  Aanrijden:['Vanaf de weg','De kers en de bloemborder markeren de overgang van de oprit naar de tuin.'],
+  'Bij huis':['Bij de voordeur','Het tegelpad langs de gevel blijft op hoogte. Langs de beukenhaag is ruimte om te keren.']
  }
- const pondInfo={
-  'Pond map':['Pond map · 2.4 ha','The house is on the left. The shoreline and island follow the Kadaster BGT map. Alignment, trees and ground levels are approximate.'],
-  'Pond view':['View of the pond','The shoreline follows the BGT map. Road and water levels are estimated. Use this view to judge planting height and the opening between the trees.']
- }
- const [title,detail]=pondInfo[active]||studies[study]||({
+ const [title,detail]=(study>=-1&&study<=1&&viewInfo[active])||studies[study]||({
   'Overview':concept.visible?['Landschap','The borders follow the curve of the brick path. From the bistro, look left of the chestnut for a view of the pond. From the pergola, look just past the trampoline.']:copy[0],
   'Plan':['Garden plan',concept.visible?'The playset is beside the trampoline. Check slide and swing clearances on site.':'The house sits between the driveway and the open pond lawn. The swing set and trampoline stay in place.'],
   'Pergola':concept.visible?copy[1]:copy[0],
@@ -5078,10 +4956,11 @@ setButtons('nav button',i=>{
  concept.visible=!photographed.visible
  originalDrive.visible=photographed.visible
  const buttons=document.querySelectorAll('aside button')
- buttons[7].hidden=study!==0
+ buttons[8].hidden=study!==0
  if(study>=0&&!gardens[study])gardenStudy(study)
  gardens.forEach((g,j)=>g.visible=j===study)
- showOptions()
+ kitchenBeds.visible=cherryEntrance.visible=concept.visible&&study!==2
+ entryHedge.visible=!cherryEntrance.visible
  placePlayset()
  updateLighting()
  const active=document.querySelector('aside button.on')
@@ -5091,15 +4970,14 @@ setButtons('nav button',i=>{
  renderer.shadowMap.needsUpdate=true
 })
 setButtons('aside button',slot=>{
- optionFocus=''
- const [i,fov]=presets[slot],[x,y,z,X,Y,Z]=slot===6
-  ?[86,Math.max(445,290/camera.aspect),60,86,0,58]:slot===7?[26.55,6.7,6.4,15.4,.85,2.43]:views[i]
+ const name=document.querySelectorAll('aside button')[slot].textContent
+ const [[x,y,z,X,Y,Z],fov,fit]=presets[name]
  renderer.shadowMap.needsUpdate=true
  camera.fov=fov
  camera.updateProjectionMatrix()
  controls.target.set(X,Y,Z)
  camera.position.set(x,y,z)
- if(i<2)camera.position.sub(controls.target).multiplyScalar(Math.max(1,1.32/camera.aspect)).add(controls.target)
+ if(fit)camera.position.sub(controls.target).multiplyScalar(Math.max(1,1.32/camera.aspect)).add(controls.target)
  controls.update()
 })
 
@@ -5118,7 +4996,7 @@ function createWalk(){
  const starts={
   Entree:[-7.15,11.38,-1.3,11.5,-.16], Moestuin:[4.95,-7.95,2.4,-5.7,-.34], Pergola:[5.15,-5.09,arbor.position.x,arbor.position.z,-.12],
   Oprit:[-17.15,16.75,-9,6.2], Bistro:[13.25,3.55,9,1.65],
-  Vijverzicht:[9.44,2.1,22,1], Achterterras:[5.15,-4.92,9.25,-10.4], Gazon:[12.65,10,9,1]
+  Achterterras:[5.15,-4.92,9.25,-10.4], Gazon:[12.65,10,9,1]
  }
  const eye=1.65,clamp=T.MathUtils.clamp
  let orbit=null,yaw=0,pitch=0,drag=null,frame=0,last=0
@@ -5183,7 +5061,7 @@ function createWalk(){
   clear()
   document.body.classList.toggle('walking',on)
   controls.enabled=!on
-  if(on){optionsPanel.open=false;if(compactOptions.matches)weatherPanel.open=false}
+  if(on&&compactWeather.matches)weatherPanel.open=false
   toggle.setAttribute('aria-pressed',String(on))
   toggle.querySelector('strong').textContent=on?'Stop lopen':'Rondlopen'
   jump.hidden=pad.hidden=!on
@@ -5198,7 +5076,7 @@ function createWalk(){
    camera.position.set(saved[0],0,saved[1]);yaw=saved[2];pitch=saved[3];paint()
   }else{
    const active=document.querySelector('aside .on')?.textContent
-   place(({drive:'Oprit',entry:'Entree',veg:'Moestuin'})[optionFocus]||({Entrance:'Oprit','Pond view':'Vijverzicht',Pergola:'Achterterras'})[active]||'Bistro')
+   place(({Entrance:'Oprit',Aanrijden:'Oprit','Bij huis':'Entree',Moestuin:'Moestuin',Pergola:'Achterterras'})[active]||'Bistro')
   }
   caption()
  }
@@ -5213,7 +5091,7 @@ function createWalk(){
  window.addEventListener('keydown',e=>{
   if(!orbit||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.code==='Escape'){exit();return}
-  if(e.target===jump||weatherPanel.contains(e.target)||optionsPanel.contains(e.target)||!/^Key[WASD]$|^Arrow(Up|Down|Left|Right)$|^Shift(Left|Right)$/.test(e.code))return
+  if(e.target===jump||weatherPanel.contains(e.target)||!/^Key[WASD]$|^Arrow(Up|Down|Left|Right)$|^Shift(Left|Right)$/.test(e.code))return
   e.preventDefault();keys.add(e.code);run()
  })
  window.addEventListener('keyup',e=>{if(keys.delete(e.code))release()})
@@ -5252,14 +5130,12 @@ function restoreButton(selector,name,fallback){
  return match
 }
 if(lastView?.canopyClosed){canopyClosed=true;updateCanopy(1)}
-for(const key of Object.keys(vegetables))document.getElementById(key).checked=lastView?.[key]===true
 if(Number.isInteger(lastView?.month)&&lastView.month>=1&&lastView.month<=12)month=lastView.month
 if(lastView?.manualTime&&Number.isFinite(lastView.minutes)){manualTime=true;minutes=lastView.minutes}
 restoreButton('nav button',lastView?.layout,1)
-const restored=restoreButton('aside button',lastView?.view==='Pond map'?'Pond map':lastView?.view,0)
+const restored=restoreButton('aside button',lastView?.view,0)
 const vector=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)
 if(vector(lastView?.position)&&vector(lastView?.target)){
- if(!restored&&['veg','entry','drive'].includes(lastView.optionFocus))optionFocus=lastView.optionFocus
  if(!restored){document.querySelector('aside .on')?.classList.remove('on');caption()}
  if(Number.isFinite(lastView.fov)){camera.fov=lastView.fov;camera.updateProjectionMatrix()}
  camera.position.fromArray(lastView.position)
@@ -5270,7 +5146,6 @@ if(Array.isArray(lastView?.walk)&&lastView.walk.length===4)walker.enter(lastView
 renderer.shadowMap.needsUpdate=true;draw()
 function saveView(){
  const state={
-  optionFocus,beds:document.querySelector('#beds').checked,potager:document.querySelector('#potager').checked,
   canopyClosed,manualTime,month,minutes,layout:document.querySelector('nav .on').textContent,
   view:document.querySelector('aside .on')?.textContent||'Custom',
   position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov,

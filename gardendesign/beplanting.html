@@ -18,6 +18,9 @@ figure{margin:0}svg{display:block;width:100%}figcaption{text-align:center;font-s
 nav{justify-content:flex-start;gap:6px}
 button{color:inherit;border:0;background:#e6ecdf;border-radius:25px;padding:10px 17px;font:600 14px system-ui;cursor:pointer}
 button:hover{background:#d6e0d1}button[aria-pressed=true]{background:#254e40;color:white}
+.soil{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center;margin:0 0 24px;padding:18px 22px;background:#eaf0e4;border-radius:14px}
+.soil h2{flex:1 1 235px;font-size:25px;margin:0}
+.soil p{flex:3 1 410px;max-width:76ch;margin:0}
 #note{margin:20px 0 30px;max-width:78ch}
 h2{font-size:32px;margin:32px 0 10px}
 article{display:grid;grid-template-columns:1fr 1.65fr 125px;gap:4%;align-items:start;border-top:1px solid #cbd4c8;padding:22px 0}
@@ -34,8 +37,9 @@ footer{padding:26px 0 42px;border-top:1px solid #cbd4c8;font-size:14px}
 <main>
 <section>
 <div><h1>Beplanting</h1>
-<p>De lange haag bij de bistro krijgt twee verschillende randen. Zachtroze bloemen vlak bij de stoelen, paarse aren en groepjes vetkruid aan de gazonkant. Zo blijft de vijver in beeld.</p></div>
-<figure>
+<p id="bistroIntro">De lange haag bij de bistro krijgt twee verschillende randen. Zachtroze bloemen vlak bij de stoelen, paarse aren en groepjes vetkruid aan de gazonkant. Zo blijft de vijver in beeld.</p>
+<p id="roomIntro" hidden>Bij de bistro blijft de doorkijk over de haag naar de vijver open. Links en rechts groeien meerstammige struiken op de helling. Lage grassen verbinden de groepjes met het gazon.</p></div>
+<figure id="bistroSection">
 <svg viewBox="0 0 660 296" role="img" aria-label="Doorsnede van het voorstel bij de bistro met ooievaarsbek, een 75 cm hoge haag en salvia aan het gazon">
 <defs>
 <path id="leaf" d="M0 0Q-12 -13 0 -28Q11 -15 0 0"/>
@@ -53,7 +57,54 @@ footer{padding:26px 0 42px;border-top:1px solid #cbd4c8;font-size:14px}
 <text x="68" y="278">Bistro</text><text x="202" y="278">50 cm</text><text x="320" y="278">Haag</text><text x="440" y="278">50 cm</text><text x="575" y="278">Gazon</text><text x="435" y="76">75 cm</text></g>
 </svg>
 <figcaption>Doorsnede bij de bistro · schets van de zomerborder</figcaption></figure>
+<figure id="roomSection" hidden>
+<svg viewBox="0 0 600 322" role="img" aria-label="Tuinkamer in doorsnede. Achter de bistrohaag van 75 cm daalt de plantstrook over 2 tot 3 meter af naar het gazon. De lage doorkijk ligt voor een meerstammig krentenboompje.">
+<defs>
+ <path id="roomLeaf" d="M0 0Q-10 -10 0 -21Q10 -10 0 0"/>
+ <g id="roomGrass" fill="none" stroke="#718949" stroke-width="2.3" stroke-linecap="round">
+  <path d="M0 0Q-5-27-23-30M-3 0Q-13-25-31-19M-1 0Q0-21 7-31M2 0Q12-34 25-32M4 0Q19-26 31-20"/>
+  <path stroke="#b5ac72" stroke-width="1.5" d="M0 0Q-7-36-14-42M0 0L4-53M0 0Q7-36 17-44"/>
+  <path stroke="#c49d5b" stroke-width="4" d="M-14-42l-6-9M4-53l1-12M17-44l6-9"/>
+ </g>
+</defs>
+<path fill="#e7eddf" d="M0 201V102Q90 26 265 52T600 146V259H430L170 201Z"/>
+<path fill="#d7ccbc" d="M0 204H88V219H0Z"/>
+<path fill="#8d6948" d="M88 204H180C280 204 346 257 455 257V271C342 271 276 218 180 218H88Z"/>
+<path fill="#a5b86b" d="M455 257H600V271H455Z"/>
+<g transform="translate(9 112) scale(.5)">
+ <path stroke="#283d30" stroke-width="7" fill="none" d="M36 184L45 110H105L112 184M46 114L31 27"/>
+ <path stroke="#b87748" stroke-width="14" d="M26 28L34 66M40 110H109"/>
+</g>
+<path fill="#335b40" d="M136 130H178V205H136Z"/>
+<g fill="none" stroke="#765646" stroke-linecap="round">
+ <path stroke-width="5" d="M361 244Q353 156 295 88M364 244Q362 150 377 36M365 244Q380 137 434 86M362 244Q324 116 341 69"/>
+ <path stroke-width="2.5" d="M345 171L298 131L282 92M339 148L318 53M369 108L348 49M363 188L419 56M390 156L439 122L454 97M380 186L422 162"/>
+</g>
+<g id="roomFoliage"></g>
+<g>
+ <use href="#roomGrass" transform="translate(198 205) scale(.68)"/>
+ <use href="#roomGrass" transform="translate(243 212) scale(.53)"/>
+ <use href="#roomGrass" transform="translate(292 227) scale(.62)"/>
+ <use href="#roomGrass" transform="translate(316 233) scale(.88)"/>
+ <use href="#roomGrass" transform="translate(390 251)"/>
+ <use href="#roomGrass" transform="translate(441 257) scale(.76)"/>
+</g>
+<g fill="none" stroke="#486455" stroke-width="1.4">
+ <path d="M122 130h-10m5 0v67M178 276v9m0-4h277m0-5v9M485 16h10m-5 0v228m-5 0h10"/>
+ <path stroke-dasharray="3 4" d="M191 101L230 134V160"/>
+</g>
+<g fill="#233c34" font-family="Georgia" text-anchor="middle" font-size="22">
+ <text x="54" y="249">Bistro</text><text x="74" y="119">75 cm</text>
+ <text x="182" y="88">Doorkijk</text><text x="544" y="82">2–3 m</text>
+ <text x="318" y="310">Plantstrook 2–3 m</text><text x="536" y="309">Gazon</text>
+</g>
+</svg>
+<figcaption>Tuinkamer · lage grassen op de voorgrond, een krentenboompje erachter</figcaption></figure>
 </section>
+<div class="soil">
+<h2>20 cm zwarte grond op zand</h2>
+<p>Vergelijk na een droge zomerweek de grond bovenaan en onderaan de helling en aan de rand van de beuk. Voel op worteldiepte waar nog vocht zit. Meet per plantvak ook de zuurgraad (pH) voordat je struiken en grassen kiest.</p>
+</div>
 <nav aria-label="Kies een plek"></nav>
 <div id="results" aria-live="polite"></div>
 </main>
@@ -79,41 +130,68 @@ for(let x=396;x<500;x+=10){
  for(let i=0;i<5;i++)leaf(x,219-i*5,(-1)**i*(30+rand()*40),.7+rand()*.4,i%2?'#637f47':'#43633d')
 }
 document.querySelector('#border').innerHTML=art
-const refs=["https://www.rhs.org.uk/plants/92274/geranium-%C3%97-cantabrigiense-biokovo/details","https://www.rhs.org.uk/plants/77617/epimedium-%C3%97-perralchicum-fr%C3%B6hnleiten/details","https://www.rhs.org.uk/plants/71003/sesleria-autumnalis/details","https://www.rhs.org.uk/plants/25699/crocus-tommasinianus/details","https://www.rhs.org.uk/plants/178569/salvia-nemorosa-marcus-haeumanarc/details","https://www.rhs.org.uk/plants/hemerocallis/growing-guide","https://www.rhs.org.uk/plants/40792/hydrangea-macrophylla-h/details","https://www.rhs.org.uk/plants/hosta","https://www.rhs.org.uk/plants/hylotelephium","https://www.rhs.org.uk/plants/9256/iris-germanica/details","https://www.rhs.org.uk/plants/hibiscus/hardy","https://www.rhs.org.uk/plants/13977/prunus-laurocerasus/details","https://www.rhs.org.uk/plants/14003/prunus-lusitanica/details","https://www.rhs.org.uk/plants/91966/ligustrum-ovalifolium/details","https://www.rhs.org.uk/plants/7127/fagus-sylvatica/details","https://www.rhs.org.uk/plants/11247/muscari-armeniacum/details","https://www.rhs.org.uk/plants/rhododendron/growing-guide","https://www.rhs.org.uk/plants/iris","https://www.rhs.org.uk/plants/hydrangea/shrubby","https://www.rhs.org.uk/plants/daffodils?type=0","https://www.rhs.org.uk/plants/99011/syringa-vulgaris/details","https://www.rhs.org.uk/plants/585/aesculus-hippocastanum/details"]
+let foliage=''
+function foliageClump(x,y,w,h,tones,n){
+ for(let j=0;j<n;j++){
+  const a=j*2.4,r=Math.sqrt(rand())
+  const u=x+w*r*Math.cos(a),v=y+h*r*Math.sin(a)
+  foliage+='<use href="#roomLeaf" fill="'+tones[j%tones.length]+'" transform="translate('+u+' '+v+') rotate('+(125*rand()-62)+') scale('+(.49+.38*rand())+')"/>'
+ }
+}
+const greens=['#55753e','#849e58','#78964f','#486d48']
+for(const [x,y,w,h] of [[307,92,34,32],[349,62,43,35],[391,69,32,28],[431,101,33,27],[367,113,61,24]])
+ foliageClump(x,y,w,h,greens,135)
+for(let y=145;y<206;y+=12)foliageClump(157,y,19,5,['#476c46','#365f43','#5c804e'],17)
+for(const [x,y] of [[107,202],[217,206],[265,215],[343,235],[418,251]])
+ foliageClump(x,y,20,6,greens,41)
+document.querySelector('#roomFoliage').innerHTML=foliage
+const refs=["https://www.rhs.org.uk/plants/92274/geranium-%C3%97-cantabrigiense-biokovo/details","https://www.rhs.org.uk/plants/77617/epimedium-%C3%97-perralchicum-fr%C3%B6hnleiten/details","https://www.rhs.org.uk/plants/71003/sesleria-autumnalis/details","https://www.rhs.org.uk/plants/25699/crocus-tommasinianus/details","https://www.rhs.org.uk/plants/178569/salvia-nemorosa-marcus-haeumanarc/details","https://www.rhs.org.uk/plants/hemerocallis/growing-guide","https://www.rhs.org.uk/plants/40792/hydrangea-macrophylla-h/details","https://www.rhs.org.uk/plants/hosta/growing-guide","https://www.rhs.org.uk/plants/hylotelephium","https://www.rhs.org.uk/plants/9256/iris-germanica/details","https://www.rhs.org.uk/plants/hibiscus/hardy","https://www.rhs.org.uk/plants/13977/prunus-laurocerasus/details","https://www.rhs.org.uk/plants/14003/prunus-lusitanica/details","https://www.rhs.org.uk/plants/91966/ligustrum-ovalifolium/details","https://www.rhs.org.uk/plants/7127/fagus-sylvatica/details","https://www.rhs.org.uk/plants/11247/muscari-armeniacum/details","https://www.rhs.org.uk/plants/rhododendron/growing-guide","https://www.rhs.org.uk/plants/iris","https://www.rhs.org.uk/plants/hydrangea/shrubby","https://www.rhs.org.uk/plants/daffodils?type=0","https://www.rhs.org.uk/plants/99011/syringa-vulgaris/details","https://www.rhs.org.uk/plants/585/aesculus-hippocastanum/details",
+ "https://www.rhs.org.uk/plants/amelanchier",
+ "https://www.rhs.org.uk/plants/witch-hazel",
+ "https://www.rhs.org.uk/plants/6977/euonymus-europaeus/details",
+ "https://www.rhs.org.uk/plants/5640/deschampsia-flexuosa/details"]
 const places=[
  ['Hele tuin','De bestaande planten vormen de basis. Kies een plek om te zien wat daar past. Bij de fotovondsten blijft de naam voorlopig tot de plant opnieuw bloeit.'],
- ['Bistro','Houd het midden laag bij de zonnewijzer. Plant één rij per strook, in groepen die elkaar afwisselen. Houd bij het knippen van de haag ruimte voor je voeten.'],
- ['Onder de beuk','Kijk waar de grond in juli vochtig blijft. Laat de wortels met rust en probeer eerst een paar kleine planten in de open plekken.'],
- ['Pergola','Herhaal de kleuren van de bistro langs de bocht van het klinkerpad. Houd de laatste 60 cm naar het gras ook bij volwassen planten vrij.'],
- ['Voetpad en vijver','De liguster volgt het voetpad. Laat de hogere struiken achter de trampoline aansluiten op de haag en houd de doorkijk naar het water links van de kastanje open.'],
- ['Entree','De hoge beukenhaag geeft de oprit een groene wand. Herhaal aan de tuinzijde de bolletjes en het gras uit de overige borders.']
+ ['Bistro','Houd het midden laag bij de zonnewijzer. Kijk vanaf de bistrostoelen links langs de kastanje naar de vijver. Plant één rij per strook, in groepen die elkaar afwisselen. Houd bij het knippen van de haag ruimte voor je voeten.'],
+ ['Onder de beuk','Onder de kroon kan de grond ook in de schaduw droog zijn. Laat boomwortels met rust. Probeer aan de rand eerst een paar planten tussen de wortels en kijk hoe ze de zomer doorkomen.'],
+ ['Pergola','Herhaal de kleuren van de bistro tegenover de eetbare border. Kijk vanaf de tafel net voorbij de trampoline naar het water. Houd de laatste 60 cm naar het gras ook bij volwassen planten vrij.'],
+ ['Voetpad en vijver','De haag langs het voetpad is liguster. Achter de trampoline staan losse struiken. Twee lage stroken tussen de struiken geven zicht op de vijver. Controleer ze vanaf de stoelen bij de bistro en de pergola voordat je snoeit.'],
+ ['Entree','De hoge beukenhaag geeft de oprit een groene wand. Zet krokussen onder de kers en houd de zonnige rand vrij voor bossalie. Laat de ruimte langs de haag vrij om te keren.'],
+ ['Tuinkamer','In deze variant volgt een 2 tot 3 m brede plantstrook de helling aan de gazonkant, van de bistro naar de pergola. Zes meerstammige struiken staan in losse groepjes. Zet eerst met stokjes de volwassen kroonbreedtes uit. Laat een struik weg waar de doorkijk naar de vijver of het pad naar de trampoline te krap wordt.']
 ]
-const groups=['Vijf aanvullingen','Al in de tuin','Waarschijnlijk op de foto’s']
+const groups=['Vijf aanvullingen','Al in de tuin','Herkenning op foto’s','Voor de variant Tuinkamer']
 const plants=[
- [0,'13','Ooievaarsbek','Geranium × cantabrigiense ‘Biokovo’','Vroege zomer · ca. 20 cm','De bijna witte bloemen hebben roze meeldraden. Laat de lage pollen aan de stoelenkant terugkomen langs het begin van het klinkerpad.',0],
- [0,'13','Bossalie','Salvia nemorosa ‘Marcus’','Zomer · ca. 30 cm','Zet de korte, violette aren op de zonnigste stukken aan de gazonkant. Wissel ze af met de platte bloemschermen van het vetkruid.',4],
- [0,'25','Elfenbloem','Epimedium × perralchicum ‘Fröhnleiten’','Voorjaar · geel','Probeer deze wintergroene bodembedekker eerst aan de rand van de beukenkroon. De kleine gele bloemen steken boven het blad uit. Herhaal bij de entree als de proef aanslaat.',1],
- [0,'345','Herfstblauwgras','Sesleria autumnalis','Zomer en nazomer · tot 60 cm','Zet losse groepjes met lichtgroen blad en roomwitte pluimen in de brede bocht bij de pergola. Herhaal bij de oprit en langs de lage delen van de vijverrand.',2],
- [0,'125','Boerenkrokus','Crocus tommasinianus','Februari en maart','Plant lila groepjes tussen de vaste planten en langs de buitenrand van de beuk. Laat het loof afsterven in de border, buiten het maaiveld van de robot.',3],
+ [0,'135','Ooievaarsbek','Geranium × cantabrigiense ‘Biokovo’','Vroege zomer · ca. 20 cm','De bijna witte bloemen hebben roze meeldraden. Laat de lage pollen aan de stoelenkant terugkomen langs het begin van het klinkerpad.',0],
+ [0,'135','Bossalie','Salvia nemorosa ‘Marcus’','Zomer · ca. 30 cm','Zet de korte, violette aren op de zonnigste stukken aan de gazonkant. Wissel ze af met de platte bloemschermen van het vetkruid.',4],
+ [0,'256','Elfenbloem','Epimedium × perralchicum ‘Fröhnleiten’','Voorjaar · geel','Het groene blad geeft ook in de winter kleur. Probeer een groepje in lichte schaduw op een humusrijke plek die vochtig blijft, bij voorkeur op neutrale tot kalkrijke grond.',1],
+ [0,'13456','Herfstblauwgras','Sesleria autumnalis','Zomer en nazomer · tot 60 cm','Herhaal de groene pollen langs de helling in zon of halfschaduw. Laat de lichte aren in de winter tussen het vetkruid staan. Kies dit gras bij neutrale tot kalkrijke grond. Bij zure grond is bochtige smele een alternatief.',2],
+ [0,'12356','Boerenkrokus','Crocus tommasinianus','Februari en maart','Plant lila groepjes tussen de vaste planten en langs de buitenrand van de beuk. Laat het loof afsterven in de border, buiten het maaiveld van de robot.',3],
  [1,'13','Daglelie','Hemerocallis','Zomer','De bogen van smal blad bij de gevel passen bij daglelies. Behoud flinke pollen op de brede uiteinden van de border. Een open bloem helpt om de kleur te herkennen.',5],
- [1,'23','Boerenhortensia','Hydrangea macrophylla','Zomer','Reserveer de ruimere, beschutte stukken voor de bolle bloemschermen. Kies plekken die in de zomer vochtig blijven, buiten de droogste zone rond de beukenstam.',6],
- [1,'34','Overige hortensia’s','Hydrangea','Zomer en herfst','Houd de grotere struiken in de brede zijvakken. Vergelijk bij de bloei de vorm van de schermen en het blad voordat je per soort snoeit.',18],
- [1,'23','Hartlelie','Hosta','Voorjaar tot herfst','Grote, geribde bladeren geven rust tussen de fijnere grassen. Gebruik bestaande pollen aan de koelere rand van de beuk of bij de pergola waar voldoende vocht is.',7],
- [1,'135','Vetkruid','Sedum of Hylotelephium','Nazomer bij de hoge vormen','De roze bloemschermen op de gevel­foto lijken op hoog vetkruid. Zet de lage vormen vooraan. Laat de hogere stengels op zonnige uiteinden staan voor hun wintersilhouet.',8],
+ [1,'23','Boerenhortensia','Hydrangea macrophylla','Zomer','Laat gezonde exemplaren op hun plek. Kies bij verplaatsing een beschutte plek in halfschaduw waar water weg kan en de grond in juli vochtig blijft. Sla droge stukken onder de beuk over.',6],
+ [1,'34','Overige hortensia’s','Hydrangea','Zomer en herfst','Laat de gedroogde schermen in de winter aan de struiken in de brede zijvakken zitten. Vergelijk bij de bloei de vorm van de schermen en het blad voordat je per soort snoeit.',18],
+ [1,'23','Hartlelie','Hosta','Voorjaar tot herfst','Behoud de pollen die het goed doen. Plant alleen bij in koele halfschaduw waar de bodem ook in de zomer vochtig blijft. Droogt de grond onder de beuk snel uit, zoek dan elders een plek.',7],
+ [1,'1356','Vetkruid','Sedum of Hylotelephium','Nazomer bij de hoge vormen','De roze bloemschermen op de gevel­foto lijken op hoog vetkruid. Zet de lage vormen vooraan. Laat de hogere stengels op zonnige uiteinden staan voor hun wintersilhouet.',8],
  [1,'13','Iris','Iris','Bloeitijd per soort','Herhaal de waaiers van zwaardvormig blad bij de bocht. Controleer eerst bloem en wortelstok. De voorkeur voor vocht verschilt sterk per iris.',17],
  [1,'4','Hibiscus','Hibiscus, mogelijk H. syriacus','Zomer','Geef de struik een eigen plek aan een zonnige flank van het gazon. Laat de kroon boven de lagere beplanting uitkomen, naast de zichtlijn.',10],
- [1,'45','Laurierkers','Prunus laurocerasus','Wintergroen','De glanzende, brede bladeren en witte bloemtrossen langs het hek passen bij laurierkers. Behoud de grote struiken als achtergrond achter de trampoline en bij de inrit.',11],
  [1,'3','Portugese laurier','Prunus lusitanica','Wintergroen','De haag op het hoge deel vormt de achterwand van de pergola. Houd de vorm strak zodat de luchtige grassen ervoor goed afsteken.',12],
  [1,'4','Liguster','Ligustrum','Doelhoogte 1,60 tot 2 m','De jonge haag langs het voetpad mag dichtgroeien. Begin bij 1,60 m en beoordeel het zicht vanaf de eettafel voordat je delen hoger laat worden.',13],
  [1,'25','Beuk en beukenhaag','Fagus sylvatica','Boom en geschoren haag','De beuk bij de hoek van het huis geeft schaduw. De beukenhaag van de buren loopt vanaf de entree achter de garage door tot het pad en is ongeveer 2,50 m hoog.',14],
  [1,'4','Kastanje','Kastanje, soort nog te bepalen','Geschatte hoogte ca. 11 m','De kastanje staat ter hoogte van het midden van het huis. Controleer aan de hand van blad en vrucht of het een paardenkastanje of tamme kastanje is. Houd de doorkijk ernaast laag.',null],
+ [2,'45','Laurierkers','Prunus laurocerasus','Wintergroen · plek onzeker','De losse struiken achter de trampoline lijken op de grote laurierkersen die al in de tuin staan. Mogelijk staat er ook een bij de inrit. Controleer blad en bloemtrossen ter plekke. Langs het voetpad staat liguster, op het hoge deel Portugese laurier en bij de oprit een beukenhaag.',11],
  [2,'15','Blauwe druifjes','Muscari','Voorjaar','Kleine blauwe trosjes langs de rand bij de hoge, smalle conifeer. Controleer de afzonderlijke klokjes en herhaal de bestaande groepjes bij de bistro.',15],
  [2,'5','Narcis','Narcissus','Voorjaar','Aan de kant van de oprit zijn gele bloemen tussen smalle bladeren te zien. Kijk in het voorjaar of je de kenmerkende trompet herkent.',19],
  [2,'4','Rododendron','Rhododendron','Voorjaar','Witte bloemen in trossen en langwerpig blad in de punt tussen de paden. Bekijk de bloem van dichtbij voordat je een ras kiest.',16],
- [2,'4','Sering','Syringa','Voorjaar','De lila pluimen hoger in hetzelfde perk lijken op sering. Controleer in bloei het blad, de geur en de vorm van de kleine bloemen.',20]
+ [2,'4','Sering','Syringa','Voorjaar','De lila pluimen hoger in hetzelfde perk lijken op sering. Controleer in bloei het blad, de geur en de vorm van de kleine bloemen.',20],
+ [3,'6','Krentenboompje','Amelanchier','Twee exemplaren · witte voorjaarsbloei','Kies een open, meerstammige vorm die ook op volwassen breedte past. Geef de krentenboompjes een zonnige of halfbeschaduwde plek waar de grond vocht vasthoudt en overtollig water wegloopt.',22],
+ [3,'6','Toverhazelaar','Hamamelis','Twee exemplaren · winterbloei','Zet de winterbloei in het zicht van de bistro. Kies een beschutte, lichte plek met neutrale tot zure grond. Veel vormen worden breder dan de strook. Vraag naar de uiteindelijke breedte voordat je er twee plant.',23],
+ [3,'6','Wilde kardinaalsmuts','Euonymus europaeus','Twee exemplaren · herfstkleur','Zet de struiken op een goed doorlatende plek in zon of halfschaduw. De vruchten zijn schadelijk bij inname. Houd afstand tot de moestuin en speelroute of laat deze twee struiken weg.',24],
+ [3,'6','Bochtige smele','Deschampsia flexuosa','Alternatief bij zure grond','Probeer bij zure grond dit fijne gras op een lichte plek in zon of halfschaduw. Laat de groene pollen terugkomen tussen de meerstammige struiken. De luchtige pluimen steken er in de zomer bovenuit.',25]
 ]
 const nav=document.querySelector('nav')
 function show(index){
+ const room=places[index][0]==='Tuinkamer'
+ document.querySelector('#roomIntro').hidden=document.querySelector('#roomSection').hidden=!room
+ document.querySelector('#bistroIntro').hidden=document.querySelector('#bistroSection').hidden=room
  const rows=plants.filter(row=>!index||row[1].includes(String(index)))
  document.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
  document.querySelector('#results').innerHTML='<p id="note">'+places[index][1]+'</p>'+groups.map((group,i)=>{

@@ -58,11 +58,10 @@ body.walking aside,body.walking footer span,body.walking #walkTour,#walkPad[hidd
 #options section{width:min(252px,88vw);padding:6px 14px 12px;border-top:1px solid #dfe5da}
 #options div,#options label{display:flex;align-items:center;gap:7px;min-height:32px}
 #options div{justify-content:space-between}
-#options label,#options select,#options input{cursor:pointer;font-size:13px;font-weight:450}
-#options select{width:100%}
+#options label,#options input{cursor:pointer;font-size:13px;font-weight:450}
 #options input{accent-color:#254e40;width:16px;height:16px;margin:0}
 #options button{color:#254e40;font-size:12px;padding:6px 9px;text-decoration:underline}
-body.walking #options button{display:none}
+body.walking #options section:last-child,body.walking #options button{display:none}
 @media(max-width:700px){#options{left:8px;top:56px;font-size:12px}#options summary{padding:10px 12px}#weather[open]{z-index:2}}
 @media(max-width:365px){#options,body.walking #options{top:102px;max-height:calc(100% - 106px)}}
 </style>
@@ -74,8 +73,7 @@ body.walking #options button{display:none}
 <label><input type="checkbox" id="potager">Eetbare border bij de pergola</label>
 </section>
 <section>
-<div><label for="entry">Entree</label><button data-focus="drive">Aanrijden</button><button data-focus="entry" aria-label="Bekijk entree">Bij huis</button></div>
-<select id="entry"><option value="">Standaard</option><option value="cherry">Kers en bloemborder</option><option value="greenEntry">Groene ontvangst</option><option value="architecture">Hout en klinkers</option><option value="courtyard">Groen voorhof</option><option value="combined">Voorhof met hout</option></select>
+<div>Entree<button data-focus="drive">Aanrijden</button><button data-focus="entry" aria-label="Bekijk entree">Bij huis</button></div>
 </section>
 </details>
 <style>
@@ -2497,9 +2495,6 @@ for(let i=0;i<390;i++){
  puff('#faf0cd',x,.029,z,.039,.023,.039)
 }
 terrain=false
-const dryerGroup=new T.Group()
-layers[0].add(dryerGroup)
-flush();group=dryerGroup
 const lineX=-.56,lineZ=14.32,lineY=frontGrade(lineZ)
 disk('#969f9e',lineX,lineZ,.039,1.94,lineY)
 for(let i=0;i<4;i++){
@@ -3931,10 +3926,13 @@ queueReflections()
 }
 // Alternate front gardens. Keep all work on the house side of the parking bed.
 const entryLamps=[]
-function buildEntrances(){
+function buildCherryEntrance(){
  const previous={group,terrain,seed}
- flush();terrain=false
- const timber=['#a96339','#b87347','#c78553'],iron='#333936'
+ const cherry=new T.Group()
+ cherry.name='Kers en bloemborder'
+ scene.add(cherry)
+ flush();group=cherry;terrain=false;seed=6935
+ const iron='#333936'
  function flowers(x,z,w,d,y=0){
   const shades=['#fff7dd','#b09acb','#7864a2','#f8eee3']
   for(let i=0;i<Math.ceil(w/.28);i++){
@@ -3950,17 +3948,6 @@ function buildEntrances(){
    }
   }
  }
- function smallTree(x,z){
-  const y=frontGrade(z)
-  for(let i=0;i<7;i++){
-   const a=2.4*i,r=i===0?.12:.65+.33*R()
-   const [u,v,w]=winterBranch('#695040',x,y,z,a,r,3.55-r+.4*R(),.055,true)
-   for(let j=0;j<20;j++){
-    const t=j*2.4,d=Math.sqrt(R())*.57
-    puff(pick(['#688343','#91a65a','#91aa63','#4e743e']),u+d*Math.cos(t),v+.35-R()*.75,w+d*Math.sin(t),.41,.48,.39)
-   }
-  }
- }
  function lamp(x,z,y){
   box(iron,x,z,.095,.095,.45,y)
   box('#ffe3a3',x,z,.09,.09,.068,y+.45)
@@ -3969,194 +3956,91 @@ function buildEntrances(){
   light.position.set(x,y+.48,z)
   group.add(light);entryLamps.push({light,power:1.15})
  }
- function reception(){
-  const ring=Array.from({length:36},(_,i)=>{
-   const a=i*pi/18
-   return [-4.3+1.79*Math.cos(a),13.19+1.22*Math.sin(a)]
-  })
-  pitchedPatch('#67513e',ring,.003,.022)
-  smallTree(-4.38,13.2)
-  terrain=true
-  for(let i=-1;i<=1;i++)flowers(-4.3,13.19+i*.71,i?2.45:3.31,.69,.026)
-  terrain=false
-  const x=-1.67,z=10.14
-  put(new T.CylinderGeometry(.343,.215,.56,24),'#ae583c',x,.28,z,1,1,1)
-  disk('#ca7955',x,z,.365,.095,.49)
-  disk('#544534',x,z,.32,.01,.58)
-  flowers(x,z,.44,.34,.59)
- }
- function architectureDetails(enclosed){
-  // Thread one course through the turn and terminate it in a brick threshold.
-  const clay=['#8c4334','#ab553e','#ad674c','#964836']
-  for(let i=0;i<36;i++)box(pick(clay),-7.2+i*.2,frontEdgeZ-.054,.194,.102,.008,.064)
-  for(let i=0;i<15;i++)box(pick(clay),.15,frontEdgeZ-.205-i*.2,.102,.194,.008,.064)
-  for(let i=0;i<7;i++)for(let j=0;j<6;j++)
-   box(pick(clay),-1.10+i*.2,8.35+j*.102,.194,.097,.008,.064)
-  // Open oak fins, with the letter slot facing the approach from the drive.
-  const x=enclosed?0:-5.36,z=enclosed?0:12.59,optionGroup=group
-  if(enclosed){
-   // The fins replace the first length of side hedge. Put the slot toward
-   // the parked cars and keep the tall end out of the approach to the door.
-   flush();group=new T.Group();optionGroup.add(group)
-   group.rotation.y=-pi/2
-   group.position.set(-4.19,frontGrade(12.92),12.92)
+ // Low flowers beneath the front window.
+ box('#69543f',-4.22,10.11,4.24,1.01,.025)
+ flowers(-4.22,10.11,4.09,.86,.025)
+ // Follow the neighbour's fence with a low taper, clear of the gate.
+ const stripEdge=t=>fenceX(6.14+t*10.68)+.17+.59*Math.sin(pi*(.19+.81*t))**.8
+ const lip=Array.from({length:42},(_,i)=>[stripEdge(i/41),6.14+10.68*i/41])
+ pitchedPatch('#5d4739',[[fenceX(6.14),6.14],...lip,[fenceX(16.82),16.82]],.042,.016)
+ terrain=true
+ for(let i=0;i<55;i++){
+  const t=(i+.5)/55,v=6.14+t*10.68,u=fenceX(v)+.52*(stripEdge(t)-fenceX(v))
+  const r=.49*(stripEdge(t)-fenceX(v)),h=.19+r*(.79+.52*Math.cos(21*t))
+  puff(pick(green),u,h*.5+.05,v,r,h*.57,.28)
+  for(let j=0;j<7;j++){
+   const X=u+r*(R()-.35),Z=v+.24*(R()-.5),H=h+.07+.14*R()
+   box('#607446',X,Z,.009,.009,H-.12,.13)
+   puff(i%13<6?'#7443a6':'#fff0f2',X,H,Z,.046,i%13<6?.125:.057,.046)
   }
-  for(const u of [x-.65,x+.65])box(iron,u,z,.08,.08,1.43,-.11)
-  for(const y of [.23,1.22])box(iron,x,z,1.5,.06,.065,y)
-  for(let i=-7;i<=7;i++)box(timber[(i+7)%3],x+i*.105,z+.065,.072,.089,1.38,.04)
-  box(iron,x-.51,z+.145,.48,.30,.42,.76)
-  box('#131818',x-.51,z+.303,.36,.022,.055,1.01)
-  box('#b48b60',x-.51,z+.32,.38,.064,.021,1.065)
-  if(enclosed){
-   flush();group=optionGroup
-   return
+ }
+ // Keep the gate mouth open. Rise gradually in the strip behind the rail.
+ for(const [x,h] of [[-13.88,.8],[-13.16,1.08],[-12.42,1.23],[-11.68,1.06],[-10.94,.89]]){
+  for(let j=0;j<32;j++){
+   const a=2.4*j,d=Math.sqrt(R()),u=x+.46*d*Math.cos(a),v=17.19+.23*d*Math.sin(a)
+   const y=h-.24-.28*d*d
+   puff(pick(green),u,y,v,.24,.31,.20)
+   if(j%2)puff(j%3?'#ebe1cb':'#eab3bf',u,y+.27,v,.117,.103,.119)
   }
-  // Recess the seat within the depth of the former hedge.
-  box('#9e9689',-3.98,10.14,2.04,1.07,.062)
-  seat(-3.98,10.17,1.84,0)
  }
- function seat(x,z,width,angle){
-  const parent=group
-  flush();group=new T.Group();parent.add(group)
-  group.position.set(x,0,z);group.rotation.y=angle
-  for(const u of [.25-width/2,width/2-.25]){
-   for(const v of [-.20,.20])box(iron,u,v,.06,.06,.39,.062)
-   box(iron,u,0,.064,.54,.055,.415)
-   box(iron,u,-.22,.052,.055,.42,.44)
+ // Three rounded shrubs soften the parked cars from the lawn side.
+ for(const [v,h] of [[13.53,.92],[14.43,1.14],[15.48,1.03]]){
+  for(let j=0;j<30;j++){
+   const a=2.4*j,d=Math.sqrt(R())
+   puff(pick(evergreen),-6.49+.32*d*Math.cos(a),.45*h+.33*h*(1-d*d),v+.44*d*Math.sin(a),.3,h*.37,.32)
   }
-  for(let i=0;i<5;i++)box(timber[i%3],0,-.21+.105*i,width,.093,.047,.47)
-  for(let i=0;i<3;i++)box(timber[i],0,-.18,width,.047,.092,.592+i*.108)
-  flush();group=parent
  }
- function court(screen){
-  // A level three-by-four slab landing, with a low retaining rim to the lawn.
-  const z=frontEdgeZ
-  box('#847766',-1.14,z+.9,2.4,1.8,.22,-.18)
-  for(let i=0;i<4;i++)for(let j=0;j<3;j++)
-   box(pick(['#c6bdb0','#d3cabe','#cdc5b9']),-2.04+i*.6,z+.3+j*.6,.59,.59,.024,.04)
-  pitchedPatch('#725e49',[[-4.34,z],[-2.34,z],[-2.34,z+1.8],[.16,z+1.8],[.16,15.15],[-4.34,15.15]],.004,.018)
-  // Sit across the garden from the bowl, clear of the 1.20 m through path.
-  seat(-.31,z+.90,1.50,-pi/2)
-  for(const [a,b,c,d] of [[-4.19,screen?13.72:12.27,-4.19,15.03],[-4.19,15.03,.38,15.03],[.38,15.03,.38,12.34]])
-   plantedHedge(a,b,c,d,.85,.46,privetLeaves,frontGrade)
-  seed=8132
-  smallTree(-.51,14.32)
-  terrain=true
-  // Leave the central patch open for the basin and a low view across it.
-  for(const v of [12.32,13.95,14.49])flowers(-3.18,v,1.29,.53,.025)
-  flowers(-1.06,14.31,2.29,.62,.025)
-  terrain=false
-  const x=-3.11,v=13.12,y=frontGrade(v)
-  disk('#a6957f',x,v,.205,.09,y)
-  disk('#827564',x,v,.09,.48,y+.08)
-  put(new T.CylinderGeometry(.41,.14,.15,36),'#a6957f',x,y+.615,v,1,1,1)
-  disk('#686558',x,v,.42,.046,y+.69)
-  disk('#81a6ab',x,v,.39,.009,y+.733)
-  lamp(-2.51,12.13,frontGrade(12.13))
-  lamp(-2.51,13.95,frontGrade(13.95))
+ terrain=false
+ // A terracotta pot against the masonry and a climber on the outer post.
+ const px=-10.89,pz=6.67
+ put(new T.CylinderGeometry(.358,.22,.52,24),'#ae583c',px,.295,pz,1,1,1)
+ disk('#ca7955',px,pz,.38,.085,.50)
+ disk('#544534',px,pz,.345,.015,.58)
+ for(let j=0;j<42;j++){
+  const a=j*2.4,r=Math.sqrt(R()),u=px+.31*r*Math.cos(a),v=pz+.31*r*Math.sin(a)
+  const top=.81+.56*(1-r*r)
+  puff(pick(evergreen),u,top-.12,v,.16,.22,.16)
+  if(j%2)puff('#fff0f2',u,top+.075,v,.086,.084,.085)
  }
- function cherryBorder(){
-  // Follow the neighbour's fence with a low taper, clear of the gate.
-  const stripEdge=t=>fenceX(6.14+t*10.68)+.17+.59*Math.sin(pi*(.19+.81*t))**.8
-  const lip=Array.from({length:42},(_,i)=>[stripEdge(i/41),6.14+10.68*i/41])
-  pitchedPatch('#5d4739',[[fenceX(6.14),6.14],...lip,[fenceX(16.82),16.82]],.042,.016)
-  terrain=true
-  for(let i=0;i<55;i++){
-   const t=(i+.5)/55,v=6.14+t*10.68,u=fenceX(v)+.52*(stripEdge(t)-fenceX(v))
-   const r=.49*(stripEdge(t)-fenceX(v)),h=.19+r*(.79+.52*Math.cos(21*t))
-   puff(pick(green),u,h*.5+.05,v,r,h*.57,.28)
-   for(let j=0;j<7;j++){
-    const X=u+r*(R()-.35),Z=v+.24*(R()-.5),H=h+.07+.14*R()
-    box('#607446',X,Z,.009,.009,H-.12,.13)
-    puff(i%13<6?'#7443a6':'#fff0f2',X,H,Z,.046,i%13<6?.125:.057,.046)
+ const postZ=garageFront-.0375-.24,postX=fenceX(postZ)+.44
+ for(let i=0;i<70;i++){
+  const t=i/69,u=postX+Math.max(0,t-.65)*4.1+.08*Math.sin(30*t)
+  const y=.16+2.17*Math.min(1,t/.65),v=postZ+.12+.11*Math.cos(30*t)
+  puff(pick(green),u,y,v,.135+.10*R(),.155,.145)
+  if(i%3===0)puff('#fff0f2',u,y+.04,v+.14,.078,.073,.064)
+ }
+ // The former tree bed is now parking. Keep the old 4.24 m tree's
+ // distance from the road, moving it onto the lawn side of the gravel.
+ const x=-5.10,z=14.65
+ const edge=t=>-6.24+2.64*Math.sin(pi*t)**.77+.35*Math.sin(2*pi*t)
+ const lawn=Array.from({length:49},(_,i)=>[edge(i/48),12.05+i*4.85/48])
+ pitchedPatch('#69513f',[[-6.58,12.05],...lawn,[-6.58,16.9]],.012,.025)
+ // Low geranium fringe, interrupted groups of salvia and taller seed heads.
+ terrain=true
+ for(let i=0;i<17;i++){
+  const t=(i+.5)/17,v=12.05+4.85*t,outer=edge(t),inner=-6.46+.47*Math.sin(pi*t)
+  const count=Math.ceil((outer-inner)/.32)
+  for(let j=0;j<count;j++){
+   const u=outer-(outer-inner)*(j+.5)/count
+   if(Math.hypot(u-x,v-z)<.36)continue
+   const low=j===0||i<2,spike=!low&&(i+j)%7<4
+   const h=(low?.19:spike?.34:.46)+.085*R()
+   puff(pick(green),u,h*.52,v,.235,h*.55,.235)
+   for(let k=0;k<6;k++){
+    const a=2.4*k,X=u+.14*Math.cos(a),Z=v+.14*Math.sin(a),H=h*(.89+.31*R())
+    if(spike)puff('#7443a6',X,H+.08,Z,.036,.145,.036)
+    else puff(low?(i%8<4?'#fff0f2':'#d28198'):'#d77988',X,H,Z,.065,.044,.065)
+    if(low)puff(k%2?'#ae85d7':'#fffbe6',X,.15,Z,.032,.066,.032)
    }
   }
-  // Keep the gate mouth open. Rise gradually in the strip behind the rail.
-  for(const [x,h] of [[-13.88,.8],[-13.16,1.08],[-12.42,1.23],[-11.68,1.06],[-10.94,.89]]){
-   for(let j=0;j<32;j++){
-    const a=2.4*j,d=Math.sqrt(R()),u=x+.46*d*Math.cos(a),v=17.19+.23*d*Math.sin(a)
-    const y=h-.24-.28*d*d
-    puff(pick(green),u,y,v,.24,.31,.20)
-    if(j%2)puff(j%3?'#ebe1cb':'#eab3bf',u,y+.27,v,.117,.103,.119)
-   }
-  }
-  // Three rounded shrubs soften the parked cars from the lawn side.
-  for(const [v,h] of [[13.53,.92],[14.43,1.14],[15.48,1.03]]){
-   for(let j=0;j<30;j++){
-    const a=2.4*j,d=Math.sqrt(R())
-    puff(pick(evergreen),-6.49+.32*d*Math.cos(a),.45*h+.33*h*(1-d*d),v+.44*d*Math.sin(a),.3,h*.37,.32)
-   }
-  }
-  terrain=false
-  // A terracotta pot against the masonry and a climber on the outer post.
-  const px=-10.89,pz=6.67
-  put(new T.CylinderGeometry(.358,.22,.52,24),'#ae583c',px,.295,pz,1,1,1)
-  disk('#ca7955',px,pz,.38,.085,.50)
-  disk('#544534',px,pz,.345,.015,.58)
-  for(let j=0;j<42;j++){
-   const a=j*2.4,r=Math.sqrt(R()),u=px+.31*r*Math.cos(a),v=pz+.31*r*Math.sin(a)
-   const top=.81+.56*(1-r*r)
-   puff(pick(evergreen),u,top-.12,v,.16,.22,.16)
-   if(j%2)puff('#fff0f2',u,top+.075,v,.086,.084,.085)
-  }
-  const postZ=garageFront-.0375-.24,postX=fenceX(postZ)+.44
-  for(let i=0;i<70;i++){
-   const t=i/69,u=postX+Math.max(0,t-.65)*4.1+.08*Math.sin(30*t)
-   const y=.16+2.17*Math.min(1,t/.65),v=postZ+.12+.11*Math.cos(30*t)
-   puff(pick(green),u,y,v,.135+.10*R(),.155,.145)
-   if(i%3===0)puff('#fff0f2',u,y+.04,v+.14,.078,.073,.064)
-  }
-  // The former tree bed is now parking. Keep the old 4.24 m tree's
-  // distance from the road, moving it onto the lawn side of the gravel.
-  const x=-5.10,z=14.65
-  const edge=t=>-6.24+2.64*Math.sin(pi*t)**.77+.35*Math.sin(2*pi*t)
-  const lawn=Array.from({length:49},(_,i)=>[edge(i/48),12.05+i*4.85/48])
-  pitchedPatch('#69513f',[[-6.58,12.05],...lawn,[-6.58,16.9]],.012,.025)
-  // Low geranium fringe, interrupted groups of salvia and taller seed heads.
-  terrain=true
-  for(let i=0;i<17;i++){
-   const t=(i+.5)/17,v=12.05+4.85*t,outer=edge(t),inner=-6.46+.47*Math.sin(pi*t)
-   const count=Math.ceil((outer-inner)/.32)
-   for(let j=0;j<count;j++){
-    const u=outer-(outer-inner)*(j+.5)/count
-    if(Math.hypot(u-x,v-z)<.36)continue
-    const low=j===0||i<2,spike=!low&&(i+j)%7<4
-    const h=(low?.19:spike?.34:.46)+.085*R()
-    puff(pick(green),u,h*.52,v,.235,h*.55,.235)
-    for(let k=0;k<6;k++){
-     const a=2.4*k,X=u+.14*Math.cos(a),Z=v+.14*Math.sin(a),H=h*(.89+.31*R())
-     if(spike)puff('#7443a6',X,H+.08,Z,.036,.145,.036)
-     else puff(low?(i%8<4?'#fff0f2':'#d28198'):'#d77988',X,H,Z,.065,.044,.065)
-     if(low)puff(k%2?'#ae85d7':'#fffbe6',X,.15,Z,.032,.066,.032)
-    }
-   }
-  }
-  terrain=false
-  entranceCherry(x,z)
-  lamp(-5.65,12.34,frontGrade(12.34))
-  lamp(-1.78,10.17,0)
  }
- function option(name,architectural,enclosed,withCherry=false){
-  group=new T.Group();group.name=name;group.visible=false;scene.add(group)
-  seed=6935
-  for(const [x,w] of (architectural&&!enclosed?[[-5.7,1.33],[-2.21,1.33]]:[[-4.22,4.24]])){
-   box('#69543f',x,10.11,w,1.01,.025)
-   flowers(x,10.11,w-.15,.86,.025)
-  }
-  if(architectural)architectureDetails(enclosed)
-  if(enclosed){seed=7195;court(architectural)}
-  if(withCherry)cherryBorder()
-  else if(!architectural&&!enclosed)reception()
-  flush()
-  return group
- }
- const greenEntry=option('Groene ontvangst',false,false)
- const architecture=option('Architectuur',true,false)
- const courtyard=option('Voorhof',false,true)
- const combined=option('Voorhof met hout',true,true)
- const cherry=option('Kers en bloemborder',false,false,true)
+ terrain=false
+ entranceCherry(x,z)
+ lamp(-5.65,12.34,frontGrade(12.34))
+ lamp(-1.78,10.17,0)
+ flush()
  ;({group,terrain,seed}=previous)
- return {greenEntry,architecture,courtyard,combined,cherry}
+ return cherry
 }
 // All coordinates use the garden plan in metres. Only build a study when selected.
 const studies=[
@@ -4908,7 +4792,7 @@ function updateSunHours(){
  sunshine.hidden=study < -1||study > 1
  sunshine.style.setProperty('--hour',minutes/14.4+'%')
  if(sunshine.hidden||!weatherPanel.open||!sunshine.open)return
- const key=[month,study,canopyFraction,playLocation.value,entryChoice.value].join('/')
+ const key=[month,study,canopyFraction,playLocation.value].join('/')
  if(key===sunKey)return
  sunKey=''
  sunRows.textContent='Zonuren berekenen…'
@@ -4988,8 +4872,7 @@ for(const input of [monthControl,timeControl]){
  input.onchange=saveView
 }
 const optionsPanel=document.querySelector('#options')
-const vegetables=buildVegetables(),entrances=buildEntrances()
-const entryChoice=document.querySelector('#entry')
+const vegetables=buildVegetables(),cherryEntrance=buildCherryEntrance()
 const compactOptions=matchMedia('(max-width: 700px), (max-height: 570px)')
 for(const [panel,other] of [[optionsPanel,weatherPanel],[weatherPanel,optionsPanel]]){
  panel.addEventListener('toggle',()=>{if(panel.open&&compactOptions.matches)other.open=false})
@@ -5002,10 +4885,8 @@ function showOptions(){
  for(const [key,g] of Object.entries(vegetables))
   g.visible=!optionsPanel.hidden&&document.getElementById(key).checked
  potagerFlowers.visible=!vegetables.potager.visible
- const entry=optionsPanel.hidden?'':entryChoice.value
- for(const [key,g] of Object.entries(entrances))g.visible=entry===key
- entryHedge.visible=!entry
- dryerGroup.visible=entry!=='courtyard'&&entry!=='combined'
+ cherryEntrance.visible=!optionsPanel.hidden
+ entryHedge.visible=optionsPanel.hidden
  renderer.shadowMap.needsUpdate=true
 }
 let optionFocus=''
@@ -5061,14 +4942,8 @@ function caption(){
  const active=document.querySelector('aside .on')?.textContent
  if(!active&&optionFocus&&!optionsPanel.hidden){
   const entry=optionFocus!=='veg'
-  document.querySelector('b').textContent=entry?entryChoice.selectedOptions[0].textContent:'Moestuin'
-  document.querySelector('footer div').textContent=entry?({
-   cherry:'De kers verhuist van de parkeerplek naar de bredere border. De bloemen langs de oprit komen bij de voordeur terug. De droogmolen blijft staan.',
-   greenEntry:'Een kleine boom, bloeiende planten en een terracotta pot markeren de route naar de deur.',
-   architecture:'Een houten scherm met brievenbus, een bank onder het raam en een rand van rode klinkers begeleiden de entree.',
-   courtyard:'Een lage haag omsluit een klein plein met een boom en een waterschaal. De droogmolen maakt hier plaats voor het voorhof.',
-   combined:'Het houten scherm en de bank sluiten aan op het groene voorhof met waterschaal. De droogmolen vervalt in deze variant.'
-  }[entryChoice.value]||'Vergelijk de varianten voor de entree vanuit ditzelfde standpunt.'):'Kies de twee bakken van 1,80 × 0,90 m bij de keuken, de eetbare border langs het pad naar de pergola of allebei.'
+  document.querySelector('b').textContent=entry?'Kers en bloemborder':'Moestuin'
+  document.querySelector('footer div').textContent=entry?'De kers verhuist van de parkeerplek naar de bredere border. De bloemen langs de oprit komen bij de voordeur terug. De droogmolen blijft staan.':'Kies de twee bakken van 1,80 × 0,90 m bij de keuken, de eetbare border langs het pad naar de pergola of allebei.'
   return
  }
  const pondInfo={
@@ -5270,7 +5145,6 @@ function restoreButton(selector,name,fallback){
 }
 if(lastView?.canopyClosed){canopyClosed=true;updateCanopy(1)}
 for(const key of Object.keys(vegetables))document.getElementById(key).checked=lastView?.[key]===true
-entryChoice.value=Object.hasOwn(entrances,lastView?.entry)?lastView.entry:''
 playLocation.value=lastView?.playLocation==='lawn'?'lawn':'terrace'
 if(Number.isInteger(lastView?.month)&&lastView.month>=1&&lastView.month<=12)month=lastView.month
 if(lastView?.manualTime&&Number.isFinite(lastView.minutes)){manualTime=true;minutes=lastView.minutes}
@@ -5289,7 +5163,7 @@ if(Array.isArray(lastView?.walk)&&lastView.walk.length===4)walker.enter(lastView
 renderer.shadowMap.needsUpdate=true;draw()
 function saveView(){
  const state={
-  optionFocus,beds:document.querySelector('#beds').checked,potager:document.querySelector('#potager').checked,entry:entryChoice.value,
+  optionFocus,beds:document.querySelector('#beds').checked,potager:document.querySelector('#potager').checked,
   playLocation:playLocation.value,
   canopyClosed,manualTime,month,minutes,layout:document.querySelector('nav .on').textContent,
   view:document.querySelector('aside .on')?.textContent||'Custom',

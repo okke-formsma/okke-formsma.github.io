@@ -74,6 +74,12 @@ body.walking aside,body.walking footer span,body.walking #walkTour,#walkPad[hidd
 #rainSteps:not([hidden]){display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;white-space:nowrap}
 #rainSteps button{padding:7px 11px;font-size:16px}
 footer:has(#rainSteps:not([hidden])) span{display:none}
+#tableSpots:not([hidden]){display:flex;gap:3px;padding:4px;background:#e8ebe1;border-radius:22px;margin-left:auto}
+#tableSpots button{padding:9px 14px;font-size:12px}
+#tableSpots button[aria-pressed=false]{background:transparent;color:#254e40}
+#tableSpots button[aria-pressed=false]:hover{background:#d6e0d1}
+@media(max-width:760px){#tableSpots button{padding:8px 10px;margin:0}footer:has(#tableSpots:not([hidden])) b{font-size:18px}}
+@media(max-width:395px){#tableSpots button{padding:8px 7px;font-size:11px}}
 @media(max-width:760px){#rainSteps{margin-left:auto}#walkMode select{font-size:12px}}
 @media(max-width:760px) and (min-height:640px){
  main aside{flex-wrap:wrap;justify-content:center;bottom:8px;max-width:96%;overflow:visible}
@@ -97,10 +103,11 @@ footer:has(#rainSteps:not([hidden])) span{display:none}
 </details>
 </details>
 <div id="walkMode"><button aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="M5 12l2-4 5-1 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg><strong>Rondlopen</strong></button>
-<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><optgroup label="Zitten"><option value="bistroSeat">Aan de bistrotafel</option><option value="pergolaSeat">Onder de pergola</option></optgroup><optgroup label="Staan"><option>Oprit</option><option>Entree</option><option>Moestuin</option><option>Pergola</option><option>Bistro</option><option>Achterterras</option><option>Gazon</option></optgroup></select></div>
+<select hidden aria-label="Ga naar een plek"><option value="">Ga naar…</option><optgroup label="Zitten"><option value="tableSeat">Eettafel binnen</option><option value="bistroSeat">Aan de bistrotafel</option><option value="pergolaSeat">Onder de pergola</option></optgroup><optgroup label="Staan"><option>Oprit</option><option>Entree</option><option>Moestuin</option><option>Pergola</option><option>Bistro</option><option>Achterterras</option><option>Gazon</option></optgroup></select></div>
 <div id="walkPad" hidden><button data-key="KeyW" aria-label="Vooruit">↑</button><button data-key="KeyA" aria-label="Stap links">←</button><button data-key="KeyS" aria-label="Achteruit">↓</button><button data-key="KeyD" aria-label="Stap rechts">→</button></div>
-<aside aria-label="Views"><button>Overview</button><button>Plan</button><button>Pergola</button><button>Bistro</button><button>Moestuin</button><button>Aanrijden</button><button data-design hidden>Speelveld</button><button data-design hidden>Regenwater</button><button data-room hidden>Talud</button><button data-room hidden>Werkhoek</button><button id="swingView" hidden>Schommels</button></aside></main>
+<aside aria-label="Views"><button>Overview</button><button>Plan</button><button>Pergola</button><button>Bistro</button><button id="diningView">Eettafel</button><button>Moestuin</button><button>Aanrijden</button><button data-design hidden>Speelveld</button><button data-design hidden>Regenwater</button><button data-room hidden>Talud</button><button data-room hidden>Werkhoek</button><button id="swingView" hidden>Schommels</button></aside></main>
 <footer><b></b><div></div><button hidden id="sitDown">Ga zitten</button>
+<section id="tableSpots" aria-label="Kijkplek langs het raam" hidden><button>Links</button><button>Midden</button><button>Rechts</button></section>
 <section id="rainSteps" aria-label="Regenwaterplan" hidden><button aria-label="Vorige plek">←</button><output></output><button aria-label="Volgende plek">→</button></section><span>Drag to orbit · Scroll to zoom<br>Right-drag to pan</span></footer>
 <script>/*The MIT License
 
@@ -2043,8 +2050,8 @@ const entryHedge=new T.Group()
 layers[0].add(entryHedge)
 flush();group=entryHedge
 hedge(-6.02,10.05,-1.55,10.05,.76,.75,26)
-flush();group=layers[0]
 hedge(.65,8.65,7.6,8.65,.76)
+flush();group=layers[0]
 // Portuguese laurel on the raised terrace, wrapping the bend of the path.
 {
  const saved=seed
@@ -2544,10 +2551,12 @@ for(let i=0;i<120;i++){
  const y=.6+R()*5.92,r=.72*(1-.5*(y/6.6)**3),a=R()*2*pi
  puff(pick(evergreen),1.45+.53*r*Math.cos(a),y,11.67+.53*r*Math.sin(a),.62*r,.61,.62*r)
 }
-flush();group=layers[0]
+// Keep the photographed underplanting separate from the proposed entrance.
+flush();group=entryHedge
 terrain=true
 border(1.95,11.73,1.44,.95,52)
 for(let i=0;i<42;i++)puff(pick(evergreen),1.18+R()*1.75,.42+R()*.23,11.57+R()*.63,.41,.42,.4)
+flush();group=layers[0]
 for(let i=0;i<390;i++){
  const x=-3.27+R()*16.37,z=12.02+R()*5.2
  puff('#faf0cd',x,.029,z,.039,.023,.039)
@@ -2578,16 +2587,59 @@ flush();group=layers[0]
 for(let i=0;i<3;i++)puff('#667c42',12.15+i*.9,.68,16.91,1,1.12,1)
 
 terrain=false
+// Build the low perennials leaf by leaf. The same small set of instanced
+// shapes carries the seasonal colours used under the window and at the bistro.
+function bistroPlant(x,z,type,h,fullness=1){
+ const geranium=type==='geranium',salvia=type==='salvia'
+ const leaves=geranium?['#567944','#72934e','#849e58']:salvia?
+  ['#42663f','#577543','#59793d']:['#608469','#66836a','#7f9872']
+ const phase=2*pi*R(),spread=(.143+.047*R())*fullness
+ for(let k=0;k<13;k++){
+  const a=phase+2.4*k,r=spread*(1-.042*k/fullness)*(.86+.14*R())
+  const rise=(geranium?.54:salvia?.38:.62)*h*(.45+.053*k)*(.84+.25*R())
+  // The flattened leaves splay out from a common crown, lifting in the centre.
+  put(ball,pick(leaves),x+.5*r*Math.sin(a),.024+.5*rise,z+.5*r*Math.cos(a),
+   fullness*(geranium?.058:salvia?.032:.044),.52*Math.hypot(r,rise),.014,a,Math.atan2(r,rise))
+ }
+ const n=(salvia?5:3)+Math.floor(R()*3)
+ for(let k=0;k<n;k++){
+  const a=phase+2.4*k,r=.125*fullness*Math.sqrt(k/n),H=h*(.74+.26*R())
+  const X=x+r*Math.sin(a),Z=z+r*Math.cos(a)
+  put(cube,pick(leaves),x+.5*r*Math.sin(a),.022+.50*H,z+.5*r*Math.cos(a),
+   .006,Math.hypot(r,H),.006,a,Math.atan2(r,H))
+  if(geranium){
+   // Biokovo has five nearly white petals with a rose centre.
+   const size=(.014+.01*R())*fullness,colour=pick(['#fff0f2','#fff7dd','#f8eee3'])
+   for(let p=0;p<5;p++){
+    const b=a+p*2*pi/5
+    put(ball,colour,X+size*Math.sin(b),H+.026,Z+size*Math.cos(b),size*.83,.008,size,b,-.31)
+   }
+   puff('#d28198',X,H+.031,Z,.009,.009,.009)
+  }else if(salvia){
+   const lean=Math.atan2(r,H)
+   for(let p=0;p<3;p++){
+    const d=.034*p-.03,w=.018-.004*p
+    put(ball,['#7443a6','#7864a2','#b09acb'][p],X+d*Math.sin(lean)*Math.sin(a),H+d*Math.cos(lean),
+     Z+d*Math.sin(lean)*Math.cos(a),w,.029,w,a,lean)
+   }
+  }else{
+   // Fleshy opposite leaves below a flat, late-flowering cluster.
+   for(const side of [-1,1])put(ball,pick(leaves),X-.26*r*Math.sin(a)+.03*side*Math.cos(a),
+    .74*H+.018,Z-.26*r*Math.cos(a)-.03*side*Math.sin(a),.035,.012,.05,a+side*pi/2,-.55)
+   for(let p=0;p<4;p++)puff('#d77988',X+.026*Math.cos(p*pi/2),H+.02+.01*R(),Z+.026*Math.sin(p*pi/2),.034,.021,.034)
+  }
+ }
+}
 // Reuse existing fans of iris and daylily beside the gable in both layouts.
-function gablePerennials(x,z,iris){
+function gablePerennials(x,z,iris,scale=1){
  const saved=seed
  for(let j=0;j<20;j++){
-  const a=j*2.4,l=.33+.24*R(),lean=(iris?.36:.92)*Math.sqrt(R())
+  const a=j*2.4,l=scale*(.33+.24*R()),lean=(iris?.36:.92)*Math.sqrt(R())
   put(ball,iris?'#608469':'#658139',x+l*.5*Math.sin(lean)*Math.cos(a),
    l*.5*Math.cos(lean),z+l*.5*Math.sin(lean)*Math.sin(a),.024,l*.59,.033,-a,0,-lean)
  }
  for(let j=0;j<5;j++){
-  const a=j*2.4,X=x+.13*Math.cos(a),Z=z+.13*Math.sin(a),h=.48+.16*R()
+  const a=j*2.4,X=x+.13*scale*Math.cos(a),Z=z+.13*scale*Math.sin(a),h=scale*(.48+.16*R())
   disk('#658139',X,Z,.007,h)
   for(let k=0;k<6;k++){
    const b=k*pi/3,tilt=iris?(k%2?1.26:-.48):.38
@@ -2919,13 +2971,20 @@ const doorAngle=Math.atan2(3.92,1.42)
 const coreX=kitchenTeak+.09,coreOffset=(angledTeak-.09)/Math.sin(doorAngle)
 const facade=[[coreX,0],[coreX,-3.92],[10.07+coreOffset,-3.92],[8.65+coreOffset,0]]
 const extensionTrim='#565b64'
+// The exterior model uses opaque reflections and a solid backing. From the
+// dining seat keep the true frames, rails, handles and reveals in the view.
+const extensionSkin=new T.Group()
+flush();group.add(extensionSkin);group=extensionSkin
 poly('#303238',facade,0,2.77)
+flush();group=extensionSkin.parent
 poly(extensionTrim,[[ -.14,.1],[-.14,-4.06],[10.28,-4.06],[8.82,.1]],2.77,.41)
 poly('#101012',[[ -.135,.095],[-.135,-4.055],[10.273,-4.055],[8.815,.095]],3.18,.024)
 // Distances measured inward from the finished timber face on each elevation.
 const glassReveal=.065,frameReveal=.025
 function insetGlazing(piece,width,base,top,count,rails,colour){
+ group=extensionSkin
  piece(colour,0,base,width,top-base,.012,glassReveal+.006)
+ group=extensionSkin.parent
  const depth=glassReveal-frameReveal+.012
  for(let i=0;i<=count;i++)
   piece(anthracite,width*(i/count-.5),base,.085,top-base,depth,frameReveal+depth/2)
@@ -2983,6 +3042,17 @@ insetGlazing((c,u,y,w,h,t,d)=>facePiece(c,(leftJamb+rightJamb)/2+u,y,w,h,t,angle
  rightJamb-leftJamb,.10,2.77,3,[.145,.663,2.23,2.71],'#364d52')
 const leverPoint=sidePoint(leftJamb+(rightJamb-leftJamb)/3,angledTeak-frameReveal)
 extensionLever(...leverPoint,doorAngle,1)
+// Only the inside face of the room is needed for looking out of the bay.
+const diningInterior=new T.Group()
+flush();group.add(diningInterior);group=diningInterior
+diningInterior.visible=false
+const insidePane=angledTeak-glassReveal-.012,diningFloor=.099
+poly('#b99b78',facade,0,diningFloor)
+for(const [a,b] of [[endU,leftJamb-.0425],[rightJamb+.0425,3.935]])
+ facePiece('#e7e2d7',(a+b)/2,.095,b-a,2.675,.16,insidePane-.09)
+box('#e7e2d7',7.4,-.085,2,.17,2.67,.1)
+box('#e7e2d7',9.17,-3.83,1.82,.18,2.67,.1)
+flush();group=diningInterior.parent
 // Fold the panel courses around both corners. Continuous joints sit behind the faces.
 {
  const cornerX=10.28,back=-4.06
@@ -3288,7 +3358,7 @@ for(let j=0;j<22;j++){
  }
 }
 // A continuous run of narrow clay pavers from the bistro to the entrance.
-const walkPoints=[]
+const walkPoints=[],frontLip=[]
 function walkArc(a,b,c,d){
  const curve=new T.CubicBezierCurve3(...[a,b,c,d].map(([x,z])=>V(x,0,z)))
  walkPoints.push(...curve.getPoints(50).slice(walkPoints.length?1:0))
@@ -3310,6 +3380,7 @@ function walkClear(x,z,extra){
   return cross.map(([p,n])=>p.clone().addScaledVector(n,w))
  }
  const left=course(-.5225),right=course(.5225)
+ for(const {x,z} of right)if(x>.35&&x<7.9&&z>9)frontLip.push([x,z])
  for(let i=0;i<500;i++)quad(left[i],left[i+1],right[i+1],right[i],'#675044',.053)
  for(let j=0;j<19;j++){
   const w=(j-9)*.055,a=course(w-.025),b=course(w+.025),mid=course(w)
@@ -3455,25 +3526,66 @@ function anglePoint(d,w){
 }
 function angledSlab(d0,d1,w0,w1,tone,y,h){
  const edge=w=>run-w*1.42/3.92
+ if(d0>=d1||d0>=edge(w0))return
  const points=[anglePoint(d0,w0),anglePoint(d0,w1)]
- if(d0>=edge(w0))return
  if(d0>=edge(w1))points[1]=anglePoint(d0,(run-d0)*3.92/1.42)
  else points.push(anglePoint(Math.min(d1,edge(w1)),w1))
  if(d1>edge(w1)&&d1<edge(w0))points.push(anglePoint(d1,(run-d1)*3.92/1.42))
  points.push(anglePoint(Math.min(d1,edge(w0)),w0))
  poly(tone,points,y,h)
 }
-// Stop the cut strip at the grey return, preserving both outer courses.
-const cutStart=run-3.935
-angledSlab(0,run,0,1.2,'#92877a',0,.043)
-angledSlab(cutStart,run+.14,angledTeak-.09,0,'#92877a',0,.043)
+// Stop at the far stile of the middle door, retaining the existing joints.
+const doorEnd=leftJamb+2*(rightJamb-leftJamb)/3+.085/2
+const cutStart=run-doorEnd
+angledSlab(cutStart,run+.14,angledTeak-.09,1.2,'#92877a',0,.043)
 for(let row=0;row<8;row++){
  const start=Math.max(cutStart,row*pitch)+joint
  angledSlab(start,(row+1)*pitch-joint,angledTeak-.09,-joint,slabTones[row%4],.043,.021)
 }
 for(let row=0;row<7;row++)for(let lane=0;lane<2;lane++){
- angledSlab(row*pitch+joint,(row+1)*pitch-joint,lane*pitch+joint,(lane+1)*pitch-joint,pick(slabTones),.043,.021)
+ const start=Math.max(cutStart,row*pitch)+joint
+ angledSlab(start,(row+1)*pitch-joint,lane*pitch+joint,(lane+1)*pitch-joint,pick(slabTones),.043,.021)
 }
+// Two straight 50 cm strips measured from the timber. The projecting
+// grey cheek narrows the gravel at the mitre. Tuinkamer shares this edge.
+const gravelWidth=.50,gravelZ=rearTeak-gravelWidth,gravelSide=angledTeak+gravelWidth
+const mitreU=(gravelSide*Math.cos(doorAngle)-gravelZ)/Math.sin(doorAngle)
+const gravelEdge=[[6,gravelZ],sidePoint(mitreU,gravelSide),sidePoint(doorEnd,gravelSide)]
+// One seamless warm limestone texture for the whole return. The separate
+// random sequence leaves the garden and the tile colours unchanged.
+function paleGravel(points){
+ const n=512,sheet=document.createElement('canvas')
+ sheet.width=sheet.height=n
+ const ctx=sheet.getContext('2d')
+ let state=7429
+ const rand=()=> (state=state*16807%2147483647)/2147483647
+ const stones=['#f5f0e2','#e1d6c3','#ede7da','#c7b9a2','#f8f6ea','#dfd8ce','#d3c8b7']
+ ctx.fillStyle='#aa9e8a';ctx.fillRect(0,0,n,n)
+ for(let i=0;i<5100;i++){
+  const x=rand()*n,y=rand()*n,r=4+rand()*7,h=r*(.55+.41*rand()),a=rand()*pi
+  const tone=stones[Math.floor(rand()*stones.length)]
+  for(const u of [x,x+(x<n/2?n:-n)])for(const v of [y,y+(y<n/2?n:-n)]){
+   if(u< -13||u>n+13||v< -13||v>n+13)continue
+   ctx.fillStyle='#928571'
+   ctx.beginPath();ctx.ellipse(u,v+1.3,r+.45,h+.45,a,0,2*pi);ctx.fill()
+   ctx.fillStyle=tone
+   ctx.beginPath();ctx.ellipse(u,v,r,h,a,0,2*pi);ctx.fill()
+  }
+ }
+ const map=new T.CanvasTexture(sheet)
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+ const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
+ const g=new T.ExtrudeGeometry(shape,{depth:.027,bevelEnabled:false}).rotateX(-pi/2)
+ const {position,uv}=g.attributes
+ for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)/.76,position.getZ(i)/.76)
+ const strip=new T.Mesh(g,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.0015,roughness:.96}))
+ strip.receiveShadow=true
+ group.add(strip)
+}
+paleGravel([...gravelEdge,sidePoint(doorEnd,angledTeak-.09),sidePoint(3.935,angledTeak-.09),
+ sidePoint(3.935,.025),[10.11,-3.94],[8.51,-3.94],[8.51,-3.92],[6,-3.92]])
 // Start at the cladding with a half tile, then three full courses to the lawn.
 const straightStart=7.925,terraceWidth=3.5*pitch
 box('#92877a',straightStart+terraceWidth/2,1.8,terraceWidth,3.6,.043)
@@ -3482,46 +3594,153 @@ for(let lane=0;lane<4;lane++)for(let row=0;row<6;row++){
  const offset=lane===0?0:(lane-.5)*pitch
  box(pick(slabTones),straightStart+offset+width/2,(row+.5)*pitch,width-2*joint,pitch-2*joint,.021,.043)
 }
+// The paving belongs to every proposed layout, independent of the two beds.
+flush()
 // One flowing lawn edge, returning around the tree at the end of the gable.
 const borderSeed=seed
-const tileEdge=z=>Math.max(10.025,8.65+1.2*run/3.92-z*1.42/3.92)
-const sweep=new T.Path()
-sweep.moveTo(tileEdge(-3.33),-3.33)
-// Two 50 cm planting strips flank a 36 cm clipped hedge.
-const flowerWidth=.50, hedgeWidth=.36, hedgeHeight=.75
-const offsetAt=z=>1+(run/3.92-1)*T.MathUtils.clamp((.55-z)/1.03,0,1)
-const bedEdge=z=>tileEdge(z)+(2*flowerWidth+hedgeWidth)*offsetAt(z)
-sweep.bezierCurveTo(11.9,-3.33,12.72,-3.32,bedEdge(-2.78),-2.78)
-sweep.lineTo(bedEdge(-.48),-.48)
-sweep.quadraticCurveTo(bedEdge(0),.26,bedEdge(.75),.99)
-sweep.lineTo(bedEdge(3.6),3.6)
-sweep.bezierCurveTo(bedEdge(3.6),4.32,11.31,4.55,11.05,5.11)
-sweep.bezierCurveTo(10.12,7.11,12.1,7.75,11.47,9.52)
-sweep.bezierCurveTo(10.92,11.06,8.24,10.36,7.9,8.18)
-const outline=sweep.getPoints(48)
-poly('#725640',[[7.9,3.6],[10.025,3.6],[10.025,0],...outline.map(p=>[p.x,p.y])],.002,.018)
-function lawnEdge(z){
- const i=outline.findIndex(p=>p.y>=z)
- const a=outline[i-1],b=outline[i]
- return a.x+(z-a.y)*(b.x-a.x)/(b.y-a.y)
-}
+const angledEdge=z=>8.65+1.2*run/3.92-z*1.42/3.92
+const tileEdge=z=>Math.max(10.025,angledEdge(z))
+const hedgeWidth=.36,hedgeHeight=.75
 const dialX=10.285,dialZ=2.94,landscapeDialZ=3.55
-const hedgeX=z=>lawnEdge(z)-(flowerWidth+hedgeWidth/2)*offsetAt(z)
+// End the paving at the door, retaining the bend of the hedge farther on.
+const tileEndZ=anglePoint(cutStart,1.2)[1],shoulderZ=anglePoint(0,1.2)[1]
+const tailLength=z=>Math.max(0,shoulderZ-z)
+const offsetAt=z=>z<shoulderZ?Math.hypot(1,1.42/3.92-.37*tailLength(z)):
+ 1+(run/3.92-1)*T.MathUtils.clamp((.55-z)/1.03,0,1)
 const clipped=['#456635','#53773d','#507238','#608244']
-for(let i=0;i<66;i++){
- const z=-2.85+i*.1,x=hedgeX(z)
- beam('#3c6036',x,z,hedgeX(z+.1),z+.1,hedgeWidth-.045,hedgeHeight-.05,.02)
- for(let side of [-1,1]){
-  for(let y=.12;y<hedgeHeight;y+=.14){
-   puff(pick(clipped),x+side*.095,Math.min(y,hedgeHeight-.1)+.016*R(),z+.05,.093,.092,.097)
+const roomBorder=new T.Group(),bistroBorder=new T.Group()
+concept.add(roomBorder,bistroBorder)
+roomBorder.visible=false
+function lowHedge(axis,start,end,withTree){
+ // Leave the stems clear without changing the number of segments or
+ // random draws. Keep the clipped top level right up to the tree.
+ const n=Math.ceil((end-start)/.10)
+ if(withTree)start+=.86
+ const dz=(end-start)/n
+ for(let i=0;i<n;i++){
+  const z=start+i*dz,x=axis(z),dx=axis(z+dz)-x,len=Math.hypot(dx,dz)
+  const nx=dz/len,nz=-dx/len
+  beam('#3c6036',x,z,x+dx,z+dz,hedgeWidth-.15,hedgeHeight-.14,.02)
+  // Follow the normal even on the angled return. Offset alternate rows
+  // along the tangent so the two faces and the crown knit together.
+  for(const side of [-1,1]){
+   for(let row=0;row<5;row++){
+    const top=row===4,f=.5+side*(row%2?.19:-.19)
+    const offset=side*(top?.055:hedgeWidth/2-.078)
+    const y=top?hedgeHeight-.083:.115+.17*row
+    puff(pick(clipped),x+dx*f+nx*offset,y+.018*(R()-.5),z+dz*f+nz*offset,
+     top?.106:.093,top?.083:.121,top?.106:.093)
+   }
+  }
+  if(i===0||i===n-1){
+   const f=i===0?0:1
+   for(let j=0;j<4;j++)put(ball,clipped[j],x+dx*f,.115+.17*j,z+dz*f,.114,.12,.114,j)
   }
  }
 }
+// A compact, many-stemmed serviceberry centred on the hedge line. Spread
+// the branches across the bed, keeping the crown narrow along the path.
+function hedgeServiceberry({axis,start,layer}){
+ const saved=[group,seed,terrain],z=start+.56
+ const tree=new T.Group(),bark='#705044'
+ tree.name='Krentenboompje bij de bistrohaag'
+ tree.position.set(axis(z),.02,z)
+ layer.add(tree)
+ group=tree;seed=5271;terrain=false
+ // Five stems lean out of the same stool. Give each a different bend and
+ // fork so the taper and branching still read when the leaves have fallen.
+ const stem=new T.CylinderGeometry(.76,1,1,6),tips=[]
+ function grow([x,y,w],end,r){
+  const [X,Y,W]=end,run=Math.hypot(X-x,W-w)
+  put(stem,bark,(x+X)/2,(y+Y)/2,(w+W)/2,r,Math.hypot(run,Y-y)+r*.64,r,
+   -Math.atan2(W-w,X-x),0,-Math.atan2(run,Y-y))
+  return end
+ }
+ for(const [u,y,v,side,forkHeight] of [[-.35,1.64,-.06,-1,.86],[.12,1.79,.18,1,1.04],
+  [.36,1.54,-.09,-1,.82],[-.17,1.49,.16,1,.91],[-.03,1.99,-.12,-1,1.16]]){
+  const a=Math.atan2(v,u),out=Math.sign(u)
+  const knee=grow([u*.18,0,v*.28],[u*.43,.39+.12*Math.sin(a),v*.57-.044*side],.043)
+  const fork=grow(knee,[u*.51,forkHeight,v*.83+.049*side],.032)
+  const bend=grow(fork,[u*.89,(forkHeight+y)/2,v-.056*side],.024)
+  grow(bend,[u,y,v],.018)
+  const arm=grow(fork,[u*.76+.078*out,forkHeight+.19,v+.104*side],.019)
+  const tip=grow(arm,[u+.03*out,forkHeight+.44,v+.144*side],.014)
+  const twig=grow(arm,[u+.146*out,forkHeight+.31,v+.041*side],.011)
+  tips.push(tip,twig)
+  for(let j=0;j<4;j++){
+   const b=a+2.4*j,d=.095+.062*R(),rise=.13+.135*R()
+   const [x,Y,w]=winterBranch(bark,u,y-.012,v,b,d,rise,.013)
+   const s=.166+.072*R()
+   puff('#6b8949',x,Y,w,s,s*1.14,s*.78)
+   for(let k=0;k<4;k++){
+    const t=b+k*pi/2
+    puff('#fffdf3',x+s*.79*Math.cos(t),Y+s*(R()-.35),w+s*.6*Math.sin(t),.037,.044,.035)
+   }
+  }
+ }
+ for(const [x,y,w] of tips){
+  const s=.097+.046*R()
+  puff('#6b8949',x,y,w,s,s*1.14,s*.86)
+  puff('#fffdf3',x+s*.74,y+.033,w,.034,.037,.032)
+  puff('#fffdf3',x-.025,y+s*.63,w-.046,.029,.035,.032)
+ }
+ flush()
+ ;[group,seed,terrain]=saved
+ return tree
+}
+// Tuinkamer has its own wider landscaped bank outside the original bed.
+// The other designs have 85 cm of reachable planting on each side.
+function borderProfile(layer,flowerWidth,start){
+ const sweep=new T.Path()
+ // Ease out before the projecting cheek, so the passage along the gravel
+ // remains at least 90 cm wide even when measured across the bend.
+ const bedInside=z=>tileEdge(z)-.185*tailLength(z)**2+.45*T.MathUtils.smoothstep(-z,-tileEndZ,3.25)
+ const bedEdge=z=>bedInside(z)+(2*flowerWidth+hedgeWidth)*offsetAt(z)
+ sweep.moveTo(angledEdge(tileEndZ),tileEndZ)
+ for(let i=1;i<=24;i++){
+  const z=T.MathUtils.lerp(tileEndZ,start+.24,i/24)
+  sweep.lineTo(bedInside(z),z)
+ }
+ sweep.quadraticCurveTo(bedInside(start),start,bedInside(start)+.24,start)
+ const innerReturn=sweep.getPoints(48).map(p=>[p.x,p.y])
+ sweep.lineTo(bedEdge(start)-.34,start)
+ sweep.quadraticCurveTo(bedEdge(start)+.05,start,bedEdge(start+.32),start+.32)
+ for(let i=1;i<=24;i++){
+  const z=T.MathUtils.lerp(start+.32,tileEndZ,i/24)
+  sweep.lineTo(bedEdge(z),z)
+ }
+ sweep.lineTo(bedEdge(-.48),-.48)
+ sweep.quadraticCurveTo(bedEdge(0),.26,bedEdge(.75),.99)
+ sweep.lineTo(bedEdge(3.6),3.6)
+ sweep.bezierCurveTo(bedEdge(3.6),4.32,11.31,4.55,11.05,5.11)
+ sweep.bezierCurveTo(10.12,7.11,12.1,7.75,11.47,9.52)
+ sweep.bezierCurveTo(10.92,11.06,8.24,10.36,7.9,8.18)
+ const outline=sweep.getPoints(48)
+ const edge=z=>{
+  // Skip the inside sweep and the horizontal end before taking the lawn side.
+  const i=outline.findIndex((p,k)=>k>=innerReturn.length&&p.y>=z&&p.y>outline[k-1].y)
+  const a=outline[i-1],b=outline[i]
+  return a.x+(z-a.y)*(b.x-a.x)/(b.y-a.y)
+ }
+ const axis=z=>z<-.48?bedInside(z)+(flowerWidth+hedgeWidth/2)*offsetAt(z):
+   edge(z)-(flowerWidth+hedgeWidth/2)*offsetAt(z)
+ group=layer
+ poly('#725640',[[7.9,3.6],[10.025,3.6],[10.025,0],[angledEdge(0),0],...outline.map(p=>[p.x,p.y])],.002,.018)
+ lowHedge(axis,start+.14,3.75,layer===bistroBorder)
+ flush()
+ return {axis,edge,layer,flowerWidth,start,innerReturn}
+}
+const originalBed=borderProfile(roomBorder,.50,-3.33)
+// The pergola bed reaches z = -5.96. Keep a grass passage between
+// the two planted ends, served directly by the tiles and kitchen lawn.
+const terraceBed=borderProfile(bistroBorder,.85,-4.68)
+const hedgeTree=hedgeServiceberry(terraceBed)
+const lawnEdge=terraceBed.edge
 flush();group=baseFlowers
 for(let i=0;i<33;i++){
- const z=-2.85+i*.207
+ const z=terraceBed.start+.27+i*.256
  for(let side of [-1,1]){
-  const x=hedgeX(z)+side*(hedgeWidth+flowerWidth)/2*offsetAt(z)
+  const x=terraceBed.axis(z)+side*(hedgeWidth+terraceBed.flowerWidth)/2*offsetAt(z)
   if(side<0&&Math.abs(z-dialZ)<.38)continue
   if(i%5===(side<0?1:3))tuft(V(x,0,z),.31,.55)
   const bloom=['#9871b2','#eb9d9e','#fff1d2','#bc8bd1','#e98791','#fff3e1'][Math.floor((i+side+1)/4)%6]
@@ -3658,7 +3877,7 @@ const pergolaSeed=seed
    if(j%7===0)puff('#dfbb7a',p.x+x,y+.065,p.z+z,.029,.128,.029)
   }
  }
-  for(const [t,r,h] of [[.993,.4,.42],[1.016,.82,.59],[1.14,.43,.56],[1.16,1.08,.72],[1.235,.87,.49],[1.274,.4,.43],[1.36,.88,.53],[1.39,.28,.39]])tuft(polar(radius+r,t),h,.83)
+  for(const [t,r,h] of [[.993,.4,.42],[1.016,.82,.59],[1.14,.43,.56],[1.16,.88,.72],[1.235,.87,.49],[1.274,.4,.43],[1.36,.88,.53],[1.39,.28,.39]])tuft(polar(radius+r,t),h,.83)
   // Keep the narrow return beside the screen behind the last pergola post.
   for(let i=0;i<=15;i++){
    const p=localPoint(-.14,3.54+i*.08),r=.155
@@ -4213,21 +4432,6 @@ function buildCherryEntrance(){
  scene.add(cherry)
  flush();group=cherry;terrain=false;seed=6935
  const iron='#333936'
- function flowers(x,z,w,d,y=0){
-  const shades=['#fff7dd','#b09acb','#7864a2','#f8eee3']
-  for(let i=0;i<Math.ceil(w/.28);i++){
-   const u=x-w/2+.15+i*(w-.3)/Math.max(1,Math.ceil(w/.28)-1)
-   for(const side of [-1,1]){
-    const v=z+side*d*.21,h=.22+.12*R(),c=shades[Math.floor(i/3+(side+1))%4]
-    puff(pick(green),u,y+.14,v,.24,h*.65,.22)
-    for(let j=0;j<7;j++){
-     const a=u+.29*(R()-.5),b=v+.22*(R()-.5),top=h+.18*R()
-     box('#638043',a,b,.012,.012,top,y)
-     puff(c,a,y+top,b,.044,j%3?.06:.12,.045)
-    }
-   }
-  }
- }
  function lamp(x,z,y){
   box(iron,x,z,.095,.095,.45,y)
   box('#ffe3a3',x,z,.09,.09,.068,y+.45)
@@ -4236,12 +4440,74 @@ function buildCherryEntrance(){
   light.position.set(x,y+.48,z)
   group.add(light);entryLamps.push({light,power:1.15})
  }
- // Low flowers beneath the front window.
+ // Finer foliage on the clipped hedge beside the front door. Stagger
+ // the leaf tips on the front and crown to keep the sill line clean.
+ box('#395936',4.125,8.65,6.95,.65,.68,.01)
+ for(let i=0;i<62;i++){
+  for(let j=0;j<6;j++){
+   const x=.69+.112*i+.071*(R()-.5)
+   put(ball,pick(clipped),x,.087+.108*j+.052*R(),8.965,.093,.108,.053,.5*R(),.11,R()-.5)
+   put(ball,pick(clipped),x,.672+.019*R(),8.345+.119*j,.102,.079,.102,pi*R())
+  }
+ }
+ // Follow the inside course of bricks exactly. Where the bend widens,
+ // a second row of spikes and seed heads rises behind the lower flowers.
+ poly('#69543f',[[.36,8.87],[7.9,8.87],...frontLip],.002,.02)
+ for(let i=0;i<23;i++){
+  const x=.625+i*.315
+  const lip=frontLip.find(p=>p[0]<=x)[1]
+  const z=lip-.255-.033*Math.sin(i*1.67)
+  const wide=lip>9.61
+  if(i<2||Math.sin(i*1.12)>.4)bistroPlant(x,z,'geranium',.166+.06*R(),1.3)
+  else bistroPlant(x,z,wide?'sedum':'salvia',.25+.075*R(),1.2)
+  if(wide){
+   if(i===12||i===13||i===19)bluegrass(x-.13,9.155,.405)
+   else bistroPlant(x-.13,9.17,'salvia',.30+.1*R(),1.23)
+  }
+  if(i%7<3)for(let k=0;k<4;k++)
+   puff(k%3?'#ae85d7':'#fffbe6',x+.19*(R()-.5),.126+.04*R(),z+.075*R(),.022,.052,.022)
+ }
+ // Loose, overlapping drifts below the sill. Keep the low flowers towards
+ // the paving and repeat the violet spikes in two groups near the wall.
  box('#69543f',-4.22,10.11,4.24,1.01,.025)
- flowers(-4.22,10.11,4.09,.86,.025)
+ for(let row=0;row<3;row++){
+  const count=row===1?13:14
+  for(let i=0;i<count;i++){
+   const x=-6.12+3.8*i/(count-1)+.05*(R()-.5)
+   const z=9.835+.28*row+.05*Math.sin(2.2*x+row)
+   const wave=Math.cos(3.1*x+.99*row)
+   if(row===0&&wave<-.53)bluegrass(x,z,.39+.085*R())
+   else if(wave>.18&&row<2)bistroPlant(x,z,'salvia',.31+.09*R(),1.28)
+   else if((row<2&&x> -4.95)||(row===2&&wave>.68))bistroPlant(x,z,'sedum',.26+.1*R(),1.3)
+   else bistroPlant(x,z,'geranium',.17+.065*R(),1.3)
+  }
+ }
+ // Keep the conifer's oval bed within its original outline. Slender shoots
+ // retain the dark centre, with low flowers and grass fans along the edge.
+ pitchedPatch('#69543f',Array.from({length:40},(_,i)=>
+  [1.95+1.44*Math.cos(i*pi/20),11.73+.95*Math.sin(i*pi/20)]),.002,.02)
+ terrain=true
+ for(const [x,z,h] of [[1.95,11.56,.69],[2.32,11.82,.82],[2.72,11.64,.52]]){
+  for(let i=0;i<21;i++){
+   const a=2.4*i,r=.27*Math.sqrt(i/21),height=h*(.91+.18*R()-r*1.35)
+   const dx=r*Math.cos(a),dz=r*Math.sin(a)
+   put(ball,pick(evergreen),x+dx*.53,.53*height,z+dz*.53,.079,.55*Math.hypot(height,r),.071,-a,0,-Math.atan2(r,height))
+   for(let j=0;j<3;j++){
+    const b=a+2.4*j
+    put(ball,pick(evergreen),x+dx+.05*Math.cos(b),height-.064*j,z+dz+.05*Math.sin(b),.105,.024,.048,-b,0,.33+.5*R())
+   }
+  }
+ }
+ for(let i=0;i<21;i++){
+  const a=i*2*pi/21,r=.84+.14*R(),x=1.95+1.2*r*Math.cos(a),z=11.73+.7*r*Math.sin(a)
+  if(i===1||i===2||i===13)bluegrass(x,z,.42+.09*R())
+  else if((i>=7&&i<=10)||(i>=16&&i<=18))bistroPlant(x,z,'salvia',.29+.08*R(),1.42)
+  else bistroPlant(x,z,'geranium',.16+.065*R(),1.45)
+  if(i%5<2)for(let k=0;k<6;k++)
+   puff(k%3?'#ae85d7':'#fffbe6',x+.19*(R()-.5),.136+.055*R(),z+.17*(R()-.5),.022,.052,.022)
+ }
  // Preserve the planting sequence independently of the unplanted drive edge.
  seed=1584413091
- terrain=true
  // Keep the gate mouth open. Rise gradually in the strip behind the rail.
  for(const [x,h] of [[-13.88,.8],[-13.16,1.08],[-12.42,1.23],[-11.68,1.06],[-10.94,.89]]){
   for(let j=0;j<32;j++){
@@ -4627,39 +4893,155 @@ function landscapeBorders(){
    puff(pick(flowers),X,H,Z,spike?.035:.065,spike?Math.min(.13,h*.39):.051,spike?.035:.065)
   }
  }
- // Compact, repeating groups in the two 50 cm strips. The spring bulbs
- // share space with the summer plants. Keep a low collar around the dial.
- for(const side of [-1,1]){
-  const inside=side<0
-  const at=(z,d)=>hedgeX(z)+side*(hedgeWidth/2+d)*offsetAt(z)
-  for(let j=0;j<19;j++){
-   const z=-2.78+j*.35,x=at(z,.25+.019*Math.sin(j*1.52))
-   if(Math.hypot(x-dialX,z-landscapeDialZ)<.32)continue
-   const salvia=!inside&&j%6<3
-   const h=inside?(z>2.65?.116:.168):salvia?.22:.30
-   puff(pick(leaf),x,h*.45,z,.219,h*.57,.208)
-   for(let k=0;k<9;k++){
-    const a=2.4*k,r=.15*Math.sqrt(k/9),X=x+r*Math.cos(a),Z=z+r*Math.sin(a),y=h*(.84+.24*R())
-    puff(inside?pick(leaf):salvia?'#587549':'#66836a',X,y*.68,Z,.084,y*.42,.084)
-    if(inside){
-     // Geranium 'Biokovo', pale petals with a rose centre.
-     for(let p=0;p<5;p++)puff('#fff0f2',X+.021*Math.cos(p*1.257),y+.025,Z+.021*Math.sin(p*1.257),.021,.013,.021)
-     puff('#d28198',X,y+.038,Z,.012,.014,.012)
-    }else if(salvia){
-     // Short purple flower spikes of Salvia 'Marcus'.
-     puff('#7443a6',X,y+.057,Z,.021,.081,.021)
-    }else{
-     // Flat-topped sedum heads.
-     for(let p=0;p<4;p++)puff('#d77988',X+.035*Math.cos(p*pi/2),y+.025,Z+.035*Math.sin(p*pi/2),.042,.029,.042)
+ // At the pergola end, lift the flowers towards the serviceberry while
+ // leaving the gravel edge and the view from the table low.
+ const riseAtWindow=z=>Math.max(0,Math.min(1,(-2.2-z)/1.46))
+ function windowPlanting(axis,offset,start){
+  const saved=seed
+  seed=47213
+  const at=(z,d)=>axis(z)-(hedgeWidth/2+d)*offset(z)
+  // Loosely paired leaves and creamy, blush heads on separate stems.
+  for(const [z,d,h,colour] of [[-4.1,.42,.76,'#fff0d4'],[-3.29,.35,.64,'#f3d9d4']]){
+   const x=at(z,d)
+   for(let j=0;j<12;j++){
+    const a=2.4*j+z,r=.24*Math.sqrt(j/12),y=h-.52*r-.065*R()
+    const dx=r*Math.sin(a),dz=r*Math.cos(a)
+    put(cube,'#536c45',x+dx/2,y/2,z+dz/2,.01,Math.hypot(y,r),.01,a,Math.atan2(r,y))
+    for(let k=0;k<3;k++)for(const side of [-1,1]){
+     const t=.42+.195*k,b=a+1.57*k+side*pi/2
+     put(ball,pick(green),x+t*dx+.078*Math.sin(b),t*y,z+t*dz+.078*Math.cos(b),
+      .064,.018,.112,b,-.2-.35*R())
+    }
+    if(j%4===3)continue
+    const X=x+dx,Z=z+dz
+    puff(colour,X,y,Z,.091,.073,.091)
+    for(let k=0;k<6;k++){
+     const b=k*pi/3+a
+     puff(k%3?colour:'#eab3bf',X+.066*Math.sin(b),y+.034*R(),Z+.066*Math.cos(b),.042,.045,.042)
     }
    }
-   if(j%4<2)for(let k=0;k<6;k++)
-    puff(k%3?'#ae85d7':'#fffbe6',at(z,.425+.036*R()),.115+.06*R(),z+.30*R()-.15,.026,.057,.026)
   }
+  bluegrass(at(-3.72,.43),-3.72,.67)
+  gablePerennials(at(-2.83,.38),-2.83,true,1.08)
+  bluegrass(at(-2.52,.49),-2.52,.56)
+  // Wrap the low geranium fringe around the end of the hedge. Keep a bare
+  // collar at the trunk and stop short of the mown crossing.
+  for(const [d,z] of [[-.19,start+.235],[.055,start+.18],[.27,start+.26]])
+   bistroPlant(axis(z)+d,z,'geranium',.20+.06*R())
+  seed=saved
  }
- // Repeat the entrance's straw-coloured plumes along the lawn side.
- for(const z of [-1.76,-1.45,.34,.68,2.52,2.85])
-  bluegrass(hedgeX(z)+.43*offsetAt(z),z,.415)
+ // Carry the billowing heads from the beech around the dial and along the
+ // lawn. The canopies rise and fall together, leaving room for fans of iris
+ // and the violet spikes between them. The mown edge stays at the soil line.
+ function lawnDrift(axis,edge,start,offset){
+  const left=z=>z<3.75?axis(z)+hedgeWidth/2*offset(z):11.24-.66*(z-3.75)
+  const right=z=>z<-.48?left(z)+.85*offset(z):edge(z)
+  const at=(z,t)=>left(z)+(right(z)-left(z))*t
+  const room=(x,z)=>Math.min(z-start-.012,(x-left(z))*.93,(right(z)-x)*(z>3.94?.66:.93))
+  const heads=['#fff0d4','#c9a7d6','#f3d9d4'],buds=['#fff1d2','#b490c5','#f1c0c6']
+  // A low, continuous skirt keeps the taller stems rooted in green.
+  for(let z=start+.24;z<4.68;z+=.14+.09*R()){
+   for(let j=0;j<3;j++){
+    const Z=z+.11*(R()-.5),t=.24+.26*j+.10*(R()-.5),X=at(Z,t)
+    const r=Math.min(.21+.106*R(),room(X,Z))
+    const h=.18+.09*R()+.034*Math.cos(4*Z+7*t)+.12*riseAtWindow(Z)
+    puff(pick(green),X,.45*h,Z,r,.68*h,r)
+    if(R()<.35&&r>.158){
+     const shade=pick(buds)
+     for(let i=0;i<3;i++)puff(shade,X+.09*Math.sin(2.4*i),h+.065+.06*R(),Z+.09*Math.cos(2.4*i),.063,.078,.073)
+    }
+   }
+  }
+  // Dominant colour, height and position shift within each loose group.
+  for(const [z,t,h,tone] of [
+   [-4.25,.44,.55,0],[-3.90,.61,.48,2],[-3.55,.33,.51,1],
+   [-2.04,.63,.39,0],[-1.69,.36,.48,2],[-1.25,.52,.45,1],
+   [.02,.45,.37,0],[.40,.63,.43,1],[.84,.34,.49,0],
+   [2.28,.43,.48,2],[2.65,.65,.41,0],[3.18,.39,.53,1],
+   [3.61,.62,.47,0],[3.99,.41,.56,2],[4.33,.4,.48,1]
+  ]){
+   const phase=2*pi*R()
+   for(let i=0;i<21;i++){
+    const a=phase+2.4*i,d=Math.sqrt(i/21),u=t+.26*d*Math.cos(a)
+    const Z=z+.38*d*Math.sin(a),X=at(Z,u)
+    const lift=.18*riseAtWindow(Z)*(1-.45*d*d)
+    const y=Math.min(.525,h*(.98-.33*d*d)+.05*(R()-.5))+lift,r=Math.min(.24,room(X,Z))
+    puff(pick(green),X,y-.14-lift*.45,Z,r,.178+lift*.45,r)
+    if(i%2||r<.114)continue
+    const colour=heads[R()<.58?tone:Math.floor(R()*3)],size=.082+.037*R()
+    puff(colour,X,y+.042,Z,size,.86*size,size)
+    for(let k=0;k<4;k++){
+     const b=a+k*pi/2
+     puff(k?colour:buds[tone],X+.67*size*Math.sin(b),y+.08,Z+.67*size*Math.cos(b),.042,.045,.042)
+    }
+   }
+  }
+  for(const [z,t] of [[-3.15,.42],[-2.65,.66],[-2.37,.38],[-.86,.52],[-.6,.64],
+   [1.24,.41],[1.52,.62],[1.91,.54],[2.97,.6],[3.77,.33]]){
+   const x=at(z,t)
+   bistroPlant(x,z,'salvia',.46+.085*R()+.14*riseAtWindow(z),1.42)
+   bluegrass(at(z+.09,1-t),z+.09,.38+.087*R()+.21*riseAtWindow(z))
+  }
+  for(const [z,iris] of [[-2.85,true],[-.38,false],[1.75,true],[2.99,false]])
+   gablePerennials(at(z,.5),z,iris,.9+.42*riseAtWindow(z))
+ }
+ // The clumps weave across two staggered rows in the wide strips.
+ // Keep the taller stems closer to the hedge and below its clipping line.
+ function flowerStrip({axis,layer,flowerWidth,start,edge},end,offset){
+  flush();group=layer
+  const rows=flowerWidth>.60?2:1
+  const chairs=[[-3.65,'salvia'],[-3.18,'grass'],[-2.15,'sedum'],[-1.03,'salvia'],
+   [-.56,'grass'],[.25,'geranium'],[1.54,'salvia'],[2.34,'sedum'],[2.8,'grass']]
+  const lawn=[[-3.88,'sedum'],[-2.5,'salvia'],[-1.85,'grass'],[-.72,'sedum'],
+   [.51,'salvia'],[1.05,'grass'],[2.12,'sedum'],[3.6,'salvia']]
+  for(const side of [-1,1]){
+   const inside=side<0
+   if(!inside&&rows===2){lawnDrift(axis,edge,start,offset);continue}
+   const at=(z,d)=>axis(z)+side*(hedgeWidth/2+d)*offset(z)
+   // Offset low spreading foliage between the flowering groups. Keeping this
+   // independent from the stems breaks up the bare seam between the rows.
+   if(rows===2)for(let z=start+.32;z<end-.2;z+=.19+.13*R()){
+    const x=at(z,.42+.19*Math.sin(5.15*z+side))
+    if(Math.hypot(x-dialX,z-landscapeDialZ)<.44)continue
+    for(let k=0;k<9;k++){
+     const a=2.4*k+z,r=.088+.127*R()
+     put(ball,pick(leaf),x+.5*r*Math.sin(a),.045+.032*R(),z+.5*r*Math.cos(a),
+      .052+.03*R(),.56*r,.023,a,1.03+.33*R())
+    }
+   }
+   for(let row=0;row<rows;row++)for(let z=start+.27+.13*row;z<end-.19;z+=.187+.17*R()){
+    const margin=.216+.11*R()+.028*Math.sin(4*z+row)
+    const d=rows===1?.25+.022*Math.sin(z*3):row?flowerWidth-margin:margin
+    const x=at(z,d)
+    if(Math.hypot(x-dialX,z-landscapeDialZ)<.42)continue
+    const t=z+.44*row+.12*Math.sin(5*z)
+    let type=(inside?chairs:lawn).find(([until])=>t<until)?.[1]||'geranium'
+    if(inside&&row){
+     const violet=z> -3.72&&z< -3.11||z>-.35&&z<.42||z>1.92&&z<2.41
+     const grass=z> -2.35&&z< -1.91||z>.94&&z<1.38
+     type=violet?'salvia':grass?'grass':'geranium'
+    }
+    if(inside&&z>2.65)type='geranium'
+    const space=Math.min(d,flowerWidth-d,z-start)
+    if(type==='grass')bluegrass(x,z,Math.min(space*1.6,.30+.09*R()))
+    else{
+     const h=type==='geranium'?(z>2.65?.16:.207):type==='salvia'?.375:.326
+     const fullness=Math.min(space/.20,1.31+.39*R())
+     bistroPlant(x,z,type,h*(row?.82:1)*(.78+.46*R()),fullness)
+    }
+    if(row===rows-1&&Math.sin(z*3+side)>.4)for(let k=0;k<5;k++){
+     const Z=z+.27*R()-.135
+     puff(k%3?'#ae85d7':'#fffbe6',at(Z,flowerWidth-.09+.025*R()),.115+.06*R(),Z,.026,.057,.026)
+    }
+   }
+  }
+  if(rows===2)windowPlanting(axis,offset,start)
+  flush()
+ }
+ const bedParent=group
+ flowerStrip(originalBed,3.8,offsetAt)
+ flowerStrip(terraceBed,3.8,offsetAt)
+ group=bedParent
  // Keep the pergola planting stable when the flower mix changes.
  seed=1099419359
  // Use the actual path and quarter-circle paving as the internal bed edge.
@@ -5305,7 +5687,7 @@ const gardenGrowth=(()=>{
   <label for="growth">Groei</label><output for="growth" style="text-align:right">Nu</output>
   <input id="growth" style="grid-column:1/-1" type="range" min="0" max="3" step="1" value="0" list="growthSteps">
   <datalist id="growthSteps"><option value="0"><option value="1"><option value="2"><option value="3"></datalist>`
- control.title='Geschatte groei van de kers, het krentenboompje, de hagen en de klimplanten bij regelmatig snoeien.'
+ control.title='Geschatte groei van de kers, de krentenboompjes, de hagen en de klimplanten bij regelmatig snoeien.'
  document.querySelector('#designSettings').prepend(control)
  const slider=control.querySelector('input'),readout=control.querySelector('output')
  const cherry=cherryEntrance.getObjectByName('Kersenboom')
@@ -5351,6 +5733,8 @@ const gardenGrowth=(()=>{
   const stage=designSettings.hidden?0:index
   const tree=[0,.24,.59,1][stage],hedge=[0,.64,1,1][stage]
   cherry.scale.set(1+.36*tree,1+.28*tree,1+.36*tree)
+  // Keep the trained crown within the tip of the bed above the grass passage.
+  hedgeTree.scale.set(1+.18*tree,1+.24*tree,1+.10*tree)
   // The serviceberry shares its bed with low planting. Scale only its stems
   // and canopy about the root, leaving the soil and ground cover untouched.
   const width=1+.44*tree,height=1+.31*tree
@@ -5489,8 +5873,7 @@ const gardenPlay=(()=>{
  }
 })()
 
-// Optional rainwater study. Draw only the visible elements. Actual levels,
-// infiltration tests and pipe routing would be needed before construction.
+// Rainwater reuse at the shed and kitchen beds, and gravel at the driveway.
 const gardenRain=(()=>{
  const views=[
   {title:'Regenwater bij de berging',
@@ -5500,11 +5883,8 @@ const gardenRain=(()=>{
    detail:'Met de gieter loop je langs de achtergevel naar de keukenbakken. De getekende druppelslangen zijn een optie als de aanvoer en waterdruk dat toelaten.',
    pose:[2.15,3.52,-7.95,2.15,.42,-5.78],fov:46},
   {title:'Grindstrook bij de oprit',
-   detail:'Tussen de parkeervakken en de kers ligt een strook met grind en lage planten. Controleer het afschot en de doorlatendheid van de bodem voordat je hier regenwater naartoe leidt.',
-   pose:[-8.78,3.9,17.1,-7.28,.01,14.15],fov:49},
-  {title:'Wadi aan de voet van de helling',
-   detail:'Na een bui kan hier tijdelijk water staan. Het grind markeert een mogelijke overloop naar de eigen border. Peilen, grondwater en berging moeten nog worden onderzocht.',
-   pose:[16.38,2.07,-1.92,20.55,-.56,-4.07],fov:46}
+   detail:'Tussen de parkeervakken en de kers ligt een strook met grind en lage planten. Regenwater zakt hier snel weg in de zandgrond.',
+   pose:[-8.78,3.9,17.1,-7.28,.01,14.15],fov:49}
  ]
  const state=[group,seed,terrain],studyLayer=new T.Group()
  studyLayer.name='Regenwater'
@@ -5552,72 +5932,12 @@ const gardenRain=(()=>{
   }
  }
 
- // A shallow saucer on the flat lower lawn, sharing an edge with a taller
- // planting shoulder. The inner gravel channel ends in a planted pocket.
- terrain=false
- const rim=[],base=[],pool=[],floor=-drop
- function edge(t){
-  const r=1+.088*Math.sin(3*t)+.06*Math.sin(5*t)
-  return V(20.76+r*(1.98*Math.cos(t)-.49*Math.sin(t)),floor,
-   -4.1+1.36*r*Math.sin(t)+.36*Math.cos(2*t))
- }
- const centre=V(20.52,floor+.015,-4.23)
- const at=(t,f,h)=>centre.clone().lerp(edge(t),f).setY(floor+h)
- for(let i=0;i<72;i++){
-  const a=i*pi/36,b=(i+1)*pi/36
-  const p=at(a,.54,.026),q=at(b,.54,.026)
-  base.push(centre.toArray(),q.toArray(),p.toArray())
-  pool.push([centre.x,floor+.042,centre.z],at(b,.49,.042).toArray(),at(a,.49,.042).toArray())
-  const j=at(a,.78,.079),k=at(b,.78,.079),u=at(a,1,.005),v=at(b,1,.005)
-  for(const point of [p,q,k,p,k,j,j,k,v,j,v,u])rim.push(point.toArray())
- }
- surface('#705940',rim)
- surface('#564c40',base)
- const water=surface('#63928d',pool)
- water.material.roughness=.24
- water.material.transparent=true;water.material.opacity=.85
- water.material.depthWrite=false
- for(let j=0;j<220;j++){
-  const t=R()*2*pi,r=.028+.073*R()
-  const p=at(t,.46+.15*R(),.041)
-  puff(pick(['#655c53','#978166','#696960','#8a847b','#887e69']),p.x,p.y,p.z,r,.29*r,.77*r)
- }
- for(let i=0;i<22;i++){
-  const p=at(.046*i-.88,.47+i*.033,.065)
-  for(let k=0;k<6;k++)puff(pick(stones),p.x+.31*(R()-.5),p.y,p.z+.22*(R()-.5),.102,.067,.077)
- }
- // Merge the low planted banks into the existing verge without leaving
- // an isolated mowing strip between the two beds.
- for(let i=0;i<42;i++){
-  const t=i*2.4,p=at(t,.9,.049)
-  if(p.x>21.89&&p.z< -3.55&&p.z> -5.06)continue
-  const h=.058+.074*R()
-  puff(pick(['#607345','#69814a','#738845']),p.x,p.y,p.z,.243,h,.218)
-  if(i%3===0)for(let k=0;k<6;k++)
-   puff('#fffbe8',p.x+.159*Math.cos(k),p.y+h,p.z+.128*Math.sin(k),.035,.035,.035)
- }
- for(let j=0;j<49;j++){
-  const t=j*2.4,p=at(t,.67+.22*R(),.04)
-  if(p.x>21.54&&p.z< -3.55&&p.z> -5.06)continue
-  const h=.24+.21*R()
-  for(let k=0;k<19;k++){
-   const a=k*2.4,lean=.16+.72*R(),l=h*(.55+.54*R()),d=.5*l*Math.sin(lean)
-   put(cube,pick(['#52734f','#698850','#9ba95b']),p.x+d*Math.sin(a),p.y+.5*l*Math.cos(lean),p.z+d*Math.cos(a),.024,l,.014,a,lean)
-  }
-  if(j%3===0)for(let k=0;k<3;k++){
-   const x=p.x+.13*Math.cos(k*2.1),z=p.z+.13*Math.sin(k*2.1)
-   box('#56804c',x,z,.012,.012,h,p.y)
-   puff('#8966b8',x,p.y+h,z,.061,.084,.052)
-  }
- }
  flush()
  ;[group,seed,terrain]=state
  return {views,sync(active){
-  // The rain study shows a shower. In Tuinkamer the swale normally stands dry.
   const visible=study===roomIndex||(active&&isDesign())
-  if(studyLayer.visible===visible&&water.visible===active)return
+  if(studyLayer.visible===visible)return
   studyLayer.visible=visible
-  water.visible=active
   renderer.shadowMap.needsUpdate=true
   queueReflections()
  }}
@@ -5636,7 +5956,7 @@ function buildTuinkamer(){
  // would take space from the route to the trampoline and the slide runout.
  const sections=[
   [-6.43,11.86,12.41],[-6.27,11.76,13.38],[-5.65,11.85,14.53],
-  [-4.54,12.12,15.26],[-3.38,12.23,15.46],[-2.65,12.17,15.38],
+  [-4.54,12.12,15.26],[-3.38,12.66,15.46],[-2.65,12.45,15.38],
   [-1.50,11.79,14.84],[-.35,11.37,14.23],[1.04,11.34,13.83],
   [2.28,11.34,13.92],[3.68,11.34,14.49],[4.92,11.06,14.96],
   [6.04,10.78,14.53],[6.88,10.9,13.58],[7.57,11.08,12.05],[7.67,11.11,11.56]
@@ -5655,23 +5975,22 @@ function buildTuinkamer(){
  surface('#694e36',triangles)
  // Connecting the two borders leaves an isolated strip of grass behind
  // the kitchen. Use loose wood chips here instead of a separate mowing
- // zone. Keep the centre open to reach the crops and the extension.
+ // zone. Follow the gravel exactly, up to the tiled door landing.
  const harvest=[
-  [6,-3.93],[10.07,-3.93],[11.27,-3.50],[11.30,-3.32],
-  [12.26,-3.29],[12.25,-3.84],[12.17,-4.47],[12.04,-5.09],
+  ...gravelEdge,...originalBed.innerReturn,
+  [12.70,-3.29],[12.57,-3.84],[12.21,-4.47],[12.04,-5.09],
   [11.86,-5.74],[11.80,-6.18],[10.19,-6.61],[9.90,-6.25],
   [9.02,-6.08],[7.54,-5.65],[6.57,-5.50],[6,-5.36]
  ]
  poly('#987653',harvest,.001,.010)
  const beforeChips=seed
  for(let i=0;i<290;i++){
-  const x=6.16+5.52*R(),z=-4.06-1.22*R()
+  const x=6.16+5.52*R(),z=-4.61-.67*R()
   box(pick(['#835f46','#a8825e','#b89371']),x,z,.026+.054*R(),.024,.005,.011,pi*R())
  }
- // Low thyme against the wall, across from the strawberry edge. The
- // narrowest end remains free and the mulch returns to the tiled walk.
+ // Keep thyme on the wider part of the mulch, clear of the gravel.
  for(let i=0;i<16;i++){
-  const x=7.06+.176*i,z=-4.15+.032*Math.sin(i)
+  const x=8.32+.155*i,z=-4.77+.026*Math.sin(i)
   puff('#536c48',x,.076,z,.16,.084,.144)
   for(let j=0;j<7;j++){
    const u=x+.102*Math.cos(2.4*j),v=z+.095*Math.sin(2.4*j)
@@ -5682,18 +6001,19 @@ function buildTuinkamer(){
  seed=beforeChips
  const trees=[
   ['Toverhazelaar',12.46,-5.36,1.66,.61],
-  ['Krentenboompje',13.91,-4.11,2.52,.79],
-  ['Kardinaalsmuts',14.48,-2.48,1.77,.57],
-  ['Toverhazelaar',12.58,-1.29,1.55,.62],
+  ['Krentenboompje',13.84,-4.92,2.52,.79],
+  ['Kardinaalsmuts',14.66,-3.63,1.77,.57],
+  ['Toverhazelaar',12.88,-3.77,1.55,.62],
   ['Krentenboompje',13.34,4.78,2.31,.78],
   ['Kardinaalsmuts',11.92,6.16,1.9,.65]
  ]
- // Keep the eye-level opening low in front of the bistro. The second
- // seated ray (pergola) passes beyond the far end of this border.
- const clear=(x,z)=>Math.abs(z-(cafeZ+.73-.147*(x-cafeX)))<1.53
+ // Hold the dining-room view low too, from straight ahead to the right
+ // edge of the opening. The pergola looks past the end of this border.
+ const clear=(x,z)=>Math.abs(z-(cafeZ+.73-.147*(x-cafeX)))<1.53||
+  (z> -2.55&&z< -2.15+.39*(x-8.16))
  const evergreens=[
-  [12.87,-5.68,.37],[13.46,-5.29,.49],[14.12,-4.99,.43],
-  [12.93,-3.18,.52],[13.54,-2.65,.58],[12.58,-2.38,.42],
+  [12.87,-5.68,.37],[13.36,-5.47,.36],[14.40,-4.68,.38],
+  [12.93,-3.18,.41],[13.54,-2.91,.45],[12.58,-2.38,.34],
   [13.11,-.44,.45],[12.39,.04,.32],
   [12.09,3.98,.43],[12.68,4.28,.39],[13.98,5.46,.54],
   [13.16,5.98,.64],[12.64,6.62,.42]
@@ -5873,6 +6193,7 @@ gardenLampSwitch.onchange=()=>{
  draw();saveView()
 }
 const walker=createWalk()
+document.querySelector('#diningView').onclick=()=>walker.enter(null,'tableSeat')
 const sitDown=document.querySelector('#sitDown'),rainSteps=document.querySelector('#rainSteps')
 let rainIndex=0
 sitDown.onclick=()=>{
@@ -5923,14 +6244,19 @@ function caption(){
   return
  }
  if(walker.active){
+  if(walker.seat==='tableSeat'){
+   document.querySelector('b').textContent='Eettafel'
+   document.querySelector('footer div').textContent='Je kijkt op 1,24 m ooghoogte, 1 m achter het schuine raam. Vergelijk de drie plekken of sleep om rond te kijken.'
+   return
+  }
   document.querySelector('b').textContent=walker.seat?'Zittend · 1,24 m':'Ooghoogte · 1,65 m'
   document.querySelector('footer div').textContent=walker.seat
-   ?(walker.seat==='bistroSeat'?'Kijk links van de kastanje over de lage haag.':'Kijk vanaf de eettafel langs de lage rand naar het water.')+' Sleep om rond te kijken. Beweeg om op te staan.'
+   ?(walker.seat==='bistroSeat'?'Kijk links van de kastanje over de lage haag.':'Kijk vanaf de tuintafel langs de lage rand naar het water.')+' Sleep om rond te kijken. Beweeg om op te staan.'
    :'Loop met WASD of ↑ ↓. Kijk rond door te slepen of draai met ← →. Houd Shift vast voor sneller lopen. Esc brengt je terug.'
   return
  }
  const viewInfo={
-  Talud:['Aan de rand van het gazon','Een brede band met grassen en zes meerstammige struiken volgt het talud. Voor de bistro en de pergola blijft de beplanting laag.'],
+  Talud:['Aan de rand van het gazon','Zes meerstammige struiken volgen het talud. In de zichtlijnen vanaf de eettafel, de bistro en de pergola blijft de beplanting laag.'],
   Werkhoek:['Bij de garage','Drie kliko’s en een compostvat staan tegen de achterwand. De tank heeft een tappunt. De afgedekte contactdoos op de berging geeft een mogelijke plek voor stroom aan.'],
   Speelveld:equipment.visible
    ?['Speelveld','Zet ‘Speeltoestel en trampoline’ uit in de tuininstellingen om het toekomstige gazon te zien. Controleer de vrije ruimte rond de toestellen ter plaatse.']
@@ -5939,22 +6265,29 @@ function caption(){
   Aanrijden:['Vanaf de weg','De kers en de bloemborder markeren de overgang van de oprit naar de tuin.'],
  }
  const [title,detail]=(isDesign()&&viewInfo[active])||studies[study]||({
-  'Overview':study===roomIndex?['Tuinkamer','Een doorlopende border geeft het gazon een ronde rand. De eettafel staat onder de pergola en de droogmolen achter de garage. Bekijk ook Talud en Werkhoek.']:concept.visible?['Landschap','De borders volgen de bocht van het klinkerpad. Kies Bistro of Pergola en daarna ‘Ga zitten’ om de doorkijk naar het water te bekijken.']:copy[0],
+  'Overview':study===roomIndex?['Tuinkamer','Een doorlopende border geeft het gazon een ronde rand. De tuintafel staat onder de pergola en de droogmolen achter de garage. Bekijk ook Talud en Werkhoek.']:concept.visible?['Landschap','Kies Eettafel voor het uitzicht vanuit de uitbouw. Bij Bistro en Pergola kun je met ‘Ga zitten’ de tuin vanaf het terras bekijken.']:copy[0],
   'Plan':['Tuinplan',concept.visible?'Het midden van het gazon blijft vrij. Langs de pergola loopt een doorgang van 60 cm naar het lage speelveld.':'The house sits between the driveway and the open pond lawn. The swing set and trampoline stay in place.'],
   'Pergola':concept.visible?copy[1]:copy[0],
-  'Bistro':concept.visible?['Bistro','De lage haag volgt het terras tot aan de uitbouw. Kies ‘Ga zitten’ om langs de zonnewijzer naar het water te kijken.']:copy[0],
+  'Bistro':concept.visible?['Bistro',study===roomIndex?'De lage haag volgt het terras tot aan de uitbouw. Kies ‘Ga zitten’ om langs de zonnewijzer naar het water te kijken.':'De haag volgt de bocht van de border en blijft overal 75 cm hoog. Vanaf de deur loop je langs het lichte grind naar het voorste gazon.']:copy[0],
  })[active]||copy[concept.visible?1:0]
  document.querySelector('b').textContent=title
  document.querySelector('footer div').textContent=detail
 }
-function setButtons(selector,action){let buttons=[...document.querySelectorAll(selector)];buttons.forEach((b,i)=>b.onclick=()=>{stopTour();buttons.forEach(a=>a.classList.toggle('on',a==b));action(i);caption();draw()});buttons[0].click()}
-function resize(){camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+function setButtons(selector,action){let buttons=[...document.querySelectorAll(selector)];buttons.forEach((b,i)=>b.onclick=()=>{stopTour();buttons.forEach(a=>a.classList.toggle('on',a==b));action(b);caption();draw()});buttons[0].click()}
+function resize(){
+ camera.aspect=canvas.clientWidth/canvas.clientHeight
+ if(walker.active)walker.frameView()
+ camera.updateProjectionMatrix()
+ renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()
+}
 resize();new ResizeObserver(resize).observe(canvas)
-setButtons('nav button',i=>{
+setButtons('nav button',button=>{
  const previousStudy=study
- study=Number(document.querySelector('nav button.on').dataset.study)
- photographed.visible=i===0
+ study=Number(button.dataset.study)
+ photographed.visible=study===-2
  concept.visible=!photographed.visible
+ bistroBorder.visible=study!==roomIndex
+ roomBorder.visible=study===roomIndex
  originalDrive.visible=photographed.visible
  const buttons=document.querySelectorAll('aside button')
  document.querySelector('#swingView').hidden=study!==0
@@ -5980,8 +6313,8 @@ setButtons('nav button',i=>{
   active.classList.remove('on')
  renderer.shadowMap.needsUpdate=true
 })
-setButtons('aside button',slot=>{
- const name=document.querySelectorAll('aside button')[slot].textContent
+setButtons('aside button:not(#diningView)',button=>{
+ const name=button.textContent
  if(name==='Regenwater')return showRainView()
  const portrait={
   Moestuin:[[-1.3,9.7,-8.6,4.4,.24,-6.2],60],
@@ -6010,15 +6343,44 @@ function createWalk(){
  const toggle=document.querySelector('#walkMode button'),jump=document.querySelector('#walkMode select')
  const pad=document.querySelector('#walkPad'),keys=new Set(),touches=new Map()
  const diningSeat=localPoint(2.91,2.50)
+ const spots=document.querySelector('#tableSpots')
+ // Samples parallel to the glass, seen from inside, not surveyed chair positions.
+ const tableOffsets=[.8,0,-.8]
+ const tableSpots=tableOffsets.map(offset=>sidePoint((leftJamb+rightJamb)/2+offset,insidePane-1))
+ let spot=1
+ const spotButtons=spots.querySelectorAll('button')
+ function chooseSpot(index){
+  spot=index
+  const [x,z]=tableSpots[spot]
+  camera.position.set(x,diningFloor+1.24,z)
+  spotButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===spot)))
+ }
+ spotButtons.forEach((b,i)=>b.onclick=()=>{chooseSpot(i);paint();saveView()})
  const seats={
+  // One metre behind the centre pane, looking just left of the chestnut.
+  tableSeat:[...tableSpots[1],22,-.30],
   bistroSeat:[cafeX+.04,cafeZ+.73,22,.60],
   pergolaSeat:[diningSeat.x,diningSeat.z,25,-8.12]
  }
  let seat=null
  function sync(){
   const unavailable=!isDesign()
-  jump.querySelector('optgroup').hidden=unavailable
-  if(unavailable&&seat){seat=null;paint()}
+  for(const option of jump.querySelectorAll('optgroup[label="Zitten"] option'))
+   option.hidden=unavailable&&option.value!=='tableSeat'
+  if(unavailable&&seat&&seat!=='tableSeat'){seat=null;paint()}
+ }
+ function frameView(){
+  const inside=seat==='tableSeat'
+  // Limit the horizontal field of view on wide screens to avoid stretching
+  // the window. Narrow screens can pan across it at normal walking scale.
+  camera.fov=inside?Math.min(68,2*Math.atan(.84/camera.aspect)*180/pi):68
+  camera.updateProjectionMatrix()
+  diningInterior.visible=inside
+  extensionSkin.visible=!inside
+  spots.hidden=!inside
+  pad.hidden=inside
+  toggle.querySelector('strong').textContent=inside?'Terug':'Stop lopen'
+  renderer.shadowMap.needsUpdate=true
  }
  const starts={
   Entree:[-7.15,11.38,-1.3,11.5,-.16], Moestuin:[4.95,-7.95,2.4,-5.7,-.34], Pergola:[5.15,-5.09,arbor.position.x,arbor.position.z,-.12],
@@ -6053,16 +6415,23 @@ function createWalk(){
  }
  function paint(){
   const p=camera.position
-  p.y=seat?1.24:floor(p.x,p.z)+eye
+  if(seat==='tableSeat'){
+   const normal=pi-doorAngle
+   const offset=tableOffsets[spot],half=(rightJamb-leftJamb)/2
+   yaw=clamp(yaw,normal-Math.atan(half-offset),normal+Math.atan(half+offset))
+   pitch=clamp(pitch,-.62,.54)
+  }else p.y=seat?1.24:floor(p.x,p.z)+eye
   camera.rotation.set(pitch,-yaw,0,'YXZ')
   draw()
  }
  function place(name){
   seat=Object.hasOwn(seats,name)?name:null
+  frameView()
   const [x,z,X,Z,tilt=-.13]=seats[name]||starts[name]
-  camera.position.set(x,0,z)
+  if(seat==='tableSeat')chooseSpot(1)
+  else camera.position.set(x,0,z)
   yaw=Math.atan2(X-x,z-Z)
-  pitch=seat?Math.atan2(.62-1.24,Math.hypot(X-x,Z-z)):tilt
+  pitch=seat==='tableSeat'?-.09:seat?Math.atan2(.62-1.24,Math.hypot(X-x,Z-z)):tilt
   paint();caption()
  }
  function clear(){
@@ -6074,8 +6443,12 @@ function createWalk(){
   const down=k=>keys.has(k)||[...touches.values()].includes(k)
   const forward=Number(down('KeyW')||down('ArrowUp'))-Number(down('KeyS')||down('ArrowDown'))
   const right=Number(down('KeyD'))-Number(down('KeyA'))
-  if(seat&&(forward||right)){seat=null;caption()}
   yaw+=(Number(down('ArrowRight'))-Number(down('ArrowLeft')))*dt*1.65
+  if(seat==='tableSeat'){
+   pitch+=(Number(down('ArrowUp'))-Number(down('ArrowDown')))*dt
+   paint();frame=requestAnimationFrame(tick);return
+  }
+  if(seat&&(forward||right)){seat=null;caption()}
   const step=dt*(down('ShiftLeft')||down('ShiftRight')?7.2:3.4875)/Math.max(1,Math.hypot(forward,right))
   const dx=step*(forward*Math.sin(yaw)+right*Math.cos(yaw)),dz=step*(right*Math.sin(yaw)-forward*Math.cos(yaw))
   const p=camera.position
@@ -6102,10 +6475,15 @@ function createWalk(){
   stopTour()
   orbit={position:camera.position.toArray(),target:controls.target.toArray(),fov:camera.fov}
   mode(true)
-  camera.fov=68;camera.updateProjectionMatrix()
-  seat=isDesign()&&Object.hasOwn(seats,chair)?chair:null
-  if(saved&&saved.every(Number.isFinite)&&allowed(saved[0],saved[1])){
-   camera.position.set(saved[0],0,saved[1]);yaw=saved[2];pitch=saved[3];paint()
+  seat=(isDesign()||chair==='tableSeat')&&Object.hasOwn(seats,chair)?chair:null
+  const inside=seat==='tableSeat'
+  const index=inside&&saved?tableSpots.findIndex(([x,z])=>Math.hypot(saved[0]-x,saved[1]-z)<.001):-1
+  const valid=saved&&saved.every(Number.isFinite)&&(inside?index>=0:allowed(saved[0],saved[1]))
+  if(valid){
+   frameView()
+   if(inside)chooseSpot(index)
+   else camera.position.set(saved[0],0,saved[1])
+   yaw=saved[2];pitch=saved[3];paint()
   }else if(seat){
    place(seat)
   }else{
@@ -6116,6 +6494,9 @@ function createWalk(){
  }
  function exit(){
   mode(false)
+  spots.hidden=true
+  diningInterior.visible=false
+  extensionSkin.visible=true
   camera.position.fromArray(orbit.position);controls.target.fromArray(orbit.target)
   camera.fov=orbit.fov;camera.updateProjectionMatrix()
   seat=null;orbit=null;controls.update();caption();draw();saveView()
@@ -6147,7 +6528,7 @@ function createWalk(){
   drag.x=e.clientX;drag.y=e.clientY;paint()
  })
  canvas.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId){drag=null;saveView()}})
- return {enter,sync,get active(){return !!orbit},get seat(){return seat},snapshot(){
+ return {enter,sync,frameView,get active(){return !!orbit},get seat(){return seat},snapshot(){
   return orbit?{...orbit,seat,walk:[camera.position.x,camera.position.z,yaw,pitch]}:{}
  }}
 }
@@ -6168,7 +6549,11 @@ if(Number.isInteger(lastView?.month)&&lastView.month>=1&&lastView.month<=12)mont
 if(lastView?.manualTime&&Number.isFinite(lastView.minutes)){manualTime=true;minutes=lastView.minutes}
 gardenGrowth.restore(lastView?.growthYears)
 gardenPlay.restore(lastView?.playEquipment)
-if(Number.isInteger(lastView?.rainIndex)&&gardenRain.views[lastView.rainIndex])rainIndex=lastView.rainIndex
+if(Number.isInteger(lastView?.rainIndex)){
+ if(gardenRain.views[lastView.rainIndex])rainIndex=lastView.rainIndex
+ // For a removed stop, use the first rain preset's camera as well as its caption.
+ else if(lastView.view==='Regenwater')lastView={...lastView,rainIndex:0,position:null,target:null,walk:null}
+}
 gardenLampSwitch.checked=lastView?.gardenLamps!==false
 setGardenLights(gardenLampSwitch.checked)
 restoreButton('nav button',lastView?.layout,1)

@@ -2351,15 +2351,42 @@ const parkingFlowers=new T.Group();parkingDrive.add(parkingFlowers)
  c.closePath()
  c.clip()
  const pavingSeed=seed
- for(let j=0;j<20;j++)for(let i=0;i<20;i++){
-  const x=right+.06-(i+1)*.40,z=tileEdgeZ+j*.30
-  c.fillStyle=pick(['#b9b49c','#c3bca4','#ada991','#b4ad97'])
-  c.fillRect(x,z,.395,.295)
-  for(let u=0;u<2;u++)for(let v=0;v<2;v++){
-   c.fillStyle=pick(['#739048','#82964a','#829e56','#8aa455','#728943'])
-   c.fillRect(x+.017+u*.20,z+.016+v*.15,.162,.113)
+ // 40 cm open concrete pavers. Distance to the nearer diagonal corner
+ // gives two quarter rings and the curved central web between the channels.
+ seed=39261
+ const pitch=.40,n=Math.round(pitch*scale)
+ const tiles=Array.from({length:16},(_,index)=>{
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=n
+  const ctx=tile.getContext('2d')
+  ctx.fillStyle='#665b49';ctx.fillRect(0,0,n,n)
+  // Mixed gravel with a shaded underside and small pale facets.
+  const stones=['#c2af8d','#978773','#857a64','#615748','#aaa28a','#ddd3ba','#82765d']
+  for(let k=0;k<n*n/4;k++){
+   const x=R()*n,y=R()*n,r=.58+R()*1.23
+   ctx.fillStyle='#473e33';ctx.fillRect(x-r,y-r+.5,2*r,1.65*r)
+   ctx.fillStyle=pick(stones)
+   ctx.beginPath();ctx.ellipse(x,y,r,.76*r,R()*pi,0,2*pi);ctx.fill()
   }
- }
+  const pixels=ctx.getImageData(0,0,n,n),data=pixels.data,tone=192+R()*12
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const u=(i+.5)/n,v=(j+.5)/n,x=index%2?1-u:u
+   const radius=Math.min(Math.hypot(x,v),Math.hypot(1-x,1-v))
+   const edge=(.1-Math.min(Math.abs(radius-.3),Math.abs(radius-.7)))*n
+   const joint=Math.min(i,j,n-1-i,n-1-j)===0
+   const cover=T.MathUtils.clamp(edge+.5,0,1)
+   const cement=tone+(R()-.5)*17+(joint?-51:0)
+   for(let channel=0;channel<3;channel++){
+    const k=4*(j*n+i)+channel
+    data[k]=T.MathUtils.lerp(data[k]*(edge> -1.15?.69:1),cement-[0,2,6][channel],cover)
+   }
+  }
+  ctx.putImageData(pixels,0,0)
+  return tile
+ })
+ c.fillStyle='#726a5c';c.fillRect(grassEndX,tileEdgeZ,right+.06-grassEndX,grassEnd-tileEdgeZ)
+ for(let z=tileEdgeZ;z<grassEnd;z+=pitch)
+  for(let x=right+.06;x>grassEndX;x-=pitch)c.drawImage(pick(tiles),x-pitch,z,pitch,pitch)
  seed=pavingSeed
  c.restore()
  const tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
@@ -4964,7 +4991,7 @@ function caption(){
   'Plan':['Garden plan',concept.visible&&playLocation.value==='lawn'?'The playset is beside the trampoline. Check slide and swing clearances on site.':'The house sits between the driveway and the open pond lawn. The swing set and trampoline stay in place.'],
   'Pergola':concept.visible?copy[1]:copy[0],
   'Bistro':concept.visible?['Bistro terrace','A low hedge follows the terrace and extension, with 50 cm of flowers on either side. The sundial sits in the inner border.']:copy[0],
-  'Entrance':concept.visible?['Garage approach','A straight brick drive meets the grass pavers. The tiled walk turns toward the garage door. The third space blends into the brick drive. The bike store sits beside the garage. Its sliding door faces the passage along the fence.']:['Garage approach','The driveway curves up from the corner, past the tree bed and onto the level garage apron.']
+  'Entrance':concept.visible?['Garage approach','The brick drive meets open concrete pavers with curved gravel inlays. The tiled walk turns toward the garage door. The third space blends into the brick drive. The bike store sits beside the garage. Its sliding door faces the passage along the fence.']:['Garage approach','The driveway curves up from the corner, past the tree bed and onto the level garage apron.']
  })[active]||copy[concept.visible?1:0]
  document.querySelector('b').textContent=title
  document.querySelector('footer div').textContent=detail
